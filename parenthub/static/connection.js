@@ -8,6 +8,7 @@ function updateConnection() {
   document.querySelectorAll('form[aria-busy]').forEach(form => form.removeAttribute('aria-busy'));
 }
 document.addEventListener('submit', event => {
+  if (event.defaultPrevented) return;
   const form = event.target;
   if (form.method.toLowerCase() !== 'post') return;
   if (!navigator.onLine) {

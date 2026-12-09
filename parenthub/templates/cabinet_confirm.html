@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+{% from 'cabinet_components.html' import csrf %}
+{% block content %}
+<section class="panel cabinet-auth">
+  <p>{{ message }}</p>
+  <form method="post" class="actions">
+    {{ csrf() }}
+    <input type="hidden" name="head" value="{{ head }}">
+    <button type="submit" class="button-danger">{{ title }}</button>
+    <a href="{{ cabinet_url(year) }}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel cabinet-auth">
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% if not configured %}
+  <p>Google Sign-In is unavailable. The site administrator needs to configure Google OAuth. Public guides are still available.</p>
+  {% elif error and not g.account %}
+  <a href="{{ url_for('auth.login') }}">Return to sign in</a>
+  {% elif not g.account %}
+  <p>Use your Google account to open your personal financial aid workspace.</p>
+  <form method="post" action="{{ url_for('auth.start') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit">Sign in with Google</button>
+  </form>
+  {% else %}
+  <a href="{{ cabinet_url() }}">Return to your records</a>
+  {% endif %}
+</section>
+{% endblock %}

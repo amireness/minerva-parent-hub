@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% from 'cabinet_components.html' import details %}
+{% block content %}
+<div class="cabinet">
+  <a href="{{ cabinet_url(year) }}">Back to your records</a>
+  <p>Previous reporting choices are for reference. Check current-year requirements before reusing information.</p>
+  {% for label, fields, pairs in sections %}
+  <section class="cabinet-section" aria-labelledby="compare-{{ loop.index }}">
+    <h2 id="compare-{{ loop.index }}" class="section-header">{{ label }}</h2>
+    {% for left, right, status in pairs %}
+    {% if status %}<p class="caption">{{ status }}</p>{% endif %}
+    <div class="cabinet-compare">
+      {% for heading, rows in [(older.name, left), (newer.name, right)] %}
+      <article class="panel cabinet-card">
+        <h3 class="body-strong">{{ heading }}</h3>
+        {% for row in rows %}
+          {{ details(row, fields) }}
+          {% if row.files is defined %}<p class="caption">{{ 'Original attached' if row.files.original else 'Original not added' }} · {{ 'Translation attached' if row.files.translation else 'Translation not added' }}</p>{% endif %}
+        {% else %}<p>No matching record.</p>{% endfor %}
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}<p>No records in either year.</p>{% endfor %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

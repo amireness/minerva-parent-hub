@@ -25,11 +25,13 @@ The free Render service may take a minute to start after inactivity.
   shown in Russian and English, currency references, and a practice converter.
 - **Deadlines** by admission round, with official sources and links to plan ahead.
 
-### Prototype parent accounts
+### Google-connected personal workspace (local prototype)
 
-- Invitation codes link parent accounts to synthetic applicants and sample
-  application progress.
-- Signed-in parents can save planning checklists, reminders, and questions.
+- Sign in with Google, then connect Drive separately to organize document
+  bundles, past reporting choices, and financial aid outcomes by academic year.
+- Public guides and the Resource Center remain accessible without sign-in.
+- Configure Google OAuth and use fictional files for testing. See
+  [Google Drive cabinet setup](docs/GOOGLE-DRIVE-CABINET.md).
 
 ## Run locally
 

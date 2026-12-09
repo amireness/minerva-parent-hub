@@ -220,3 +220,9 @@ topics followed by an extra checklist workflow. Done: grouped links to
 existing tools, relocated essential guidance, and redirected old steps.
 Left: saved checklist records remain in the database. Individual tool
 redesign and real document storage remain outside this iteration.
+
+**2026-11-25: Admissions journey.** Found: the public guide combined
+Admissions, aid, planning, and help in one set of disclosures. Done:
+replaced it with six question-based topics using the Financial Aid
+navigator. Left: ADMISSIONS-GUIDE.md records sources and ambiguities.
+First-use comprehension still needs parent observation.

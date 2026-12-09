@@ -1,0 +1,6 @@
+{% extends 'base.html' %}
+{% from 'cabinet_components.html' import quick_view %}
+{% block content %}
+<a href="{{ cabinet_url(year) }}">Back to your records</a>
+<section class="panel cabinet-section">{{ quick_view(entry, year, item, reports) }}</section>
+{% endblock %}

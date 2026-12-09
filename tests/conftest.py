@@ -34,24 +34,3 @@ def token(client, path):
     match = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', response.text)
     assert match, response.text
     return match.group(1)
-
-
-def post(client, path, data=None, source=None, follow_redirects=False):
-    return client.post(path, data={**(data or {}), 'csrf_token': token(client, source or path)},
-                       follow_redirects=follow_redirects)
-
-
-def register(client, email='parent@example.com'):
-    return post(client, '/auth/register', {'email': email, 'password': 'a secure parent password',
-                                         'confirm': 'a secure parent password'})
-
-
-def login(client, email='parent@example.com'):
-    return post(client, '/auth/login', {'email': email, 'password': 'a secure parent password'})
-
-
-@pytest.fixture
-def parent(client):
-    assert register(client).status_code == 302
-    assert login(client).status_code == 302
-    return client

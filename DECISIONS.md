@@ -1414,3 +1414,29 @@ development CLI. Verify the student link and the sharing parent's accepted
 invitation on every read. Real documents, URLs, submissions, and student
 records remain outside this MVP. Document categories derived from
 returning-student examples remain illustrative pending the interview.
+
+## 059 — Keep cabinet files and reporting decisions in the family's Drive
+
+Use Google identity and separate per-file Drive consent. Treat the
+cabinet as a personal, owner-authored reference.
+
+**Why:** Families want to remember how and why they reported an item
+alongside the source and translation. Minerva's recorded outcome and
+a family's interpretation serve different purposes. Student autonomy,
+household privacy, and the ability to access records independently of
+Parent Hub are at stake. The strongest objection is that a private
+organizer can expose another household member's information or make a
+previous interpretation look authoritative. The family supplies each
+entry, sees the current-year reminder, and can open its records in Drive.
+
+**How to apply:** Use the verified account subject for identity. Keep
+Google grants temporary and the versioned cabinet in the user's ordinary
+Drive folder. Use create-once successor snapshots so two writes against
+the same revision cannot silently overwrite one another. Keep official
+resources public. Families decide what to record, see original and
+translation together, and review differences across academic years by
+hand. Keep legacy SQLite rows outside the cabinet and consider migration
+or removal separately. Test with fictional records until the OAuth,
+security, privacy, and retention requirements are satisfied.
+
+[Google Drive cabinet](docs/GOOGLE-DRIVE-CABINET.md)

@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% from 'cabinet_components.html' import csrf %}
+{% block content %}
+<a href="{{ cabinet_url(year) }}">Back to your records</a>
+{% if kind == 'reports' %}<p>Previous reporting choices are for reference. Check current-year requirements before reusing information.</p>{% endif %}
+<form class="panel cabinet-form" method="post"{% if kind == 'documents' %} enctype="multipart/form-data" data-cabinet-upload{% endif %}>
+  {{ csrf() }}
+  <input type="hidden" name="head" value="{{ head }}">
+  <input type="hidden" name="attempt" value="{{ attempt }}">
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  <p data-upload-error class="alert" role="alert" hidden></p>
+  {% if kind == 'year' and not year %}
+  <div>
+    <label for="start">Starting calendar year</label>
+    <input id="start" name="start" type="number" min="1900" max="2200" placeholder="2026" required>
+  </div>
+  {% endif %}
+  <div class="cabinet-form-grid">
+    {% for key, label in fields.items() %}
+    {% set required = (key == 'title' and kind in ('documents', 'reports')) or (key == 'name' and year) %}
+    <div{% if key in ('notes', 'clarification') %} class="cabinet-full"{% endif %}>
+      <label for="field-{{ key }}">{{ label }}{% if not required %} (optional){% endif %}</label>
+      {% if key in ('notes', 'clarification') %}
+      <textarea id="field-{{ key }}" name="{{ key }}" maxlength="2000" rows="3">{{ entry.get(key, '') }}</textarea>
+      {% else %}
+      <input id="field-{{ key }}" name="{{ key }}" type="{{ 'date' if key == 'date' else 'text' }}" maxlength="2000" value="{{ entry.get(key, '') }}"{% if required %} required{% endif %}>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% if kind == 'documents' %}
+  <fieldset>
+    <legend>Academic years</legend>
+    {% for key, row in years %}
+    <label class="checkbox-label"><input type="checkbox" name="years" value="{{ key }}"{% if key in entry.years %} checked{% endif %}{% if key == year %} disabled{% endif %}> {{ row.name }}</label>
+    {% if key == year %}<input type="hidden" name="years" value="{{ key }}">{% endif %}
+    {% endfor %}
+  </fieldset>
+  <fieldset>
+    <legend>Attachments</legend>
+    <p class="caption">PDF, PNG, or JPEG, up to 4 MB each. Selected Drive files stay in their original folders. Use fictional files.</p>
+    <div class="cabinet-form-grid">
+      {% for slot, label in slots.items() %}
+      <div>
+        <label for="file-{{ slot }}">{{ label }} (optional)</label>
+        <input type="file" name="{{ slot }}" id="file-{{ slot }}" accept=".pdf,.png,.jpg,.jpeg">
+        {% if slot in entry.get('files', {}) %}<p class="caption">Current attachment stays until you replace or remove it.</p>{% endif %}
+        {% if available_files or picker %}
+        <label for="existing-{{ slot }}">Or attach from Drive</label>
+        <select id="existing-{{ slot }}" name="{{ slot }}_existing">
+          <option value="">Choose an available file</option>
+          {% for file in available_files %}<option value="{{ file.id }}">{{ file.name }}</option>{% endfor %}
+        </select>
+        {% endif %}
+        {% if picker %}<button type="button" class="button-quiet" data-picker-slot="{{ slot }}">Browse Google Drive</button>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </fieldset>
+  <div data-upload-progress hidden>
+    <label for="upload-progress">Upload progress</label>
+    <progress id="upload-progress" max="100"></progress>
+    <p role="status" data-upload-status></p>
+  </div>
+  {% elif kind in ('reports', 'outcome') and documents %}
+  <fieldset>
+    <legend>Related document bundles</legend>
+    {% for key, row in documents.items() %}
+    <label class="checkbox-label"><input type="checkbox" name="documents" value="{{ key }}"{% if key in entry.get('documents', []) %} checked{% endif %}> {{ row.title }}</label>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  <div class="actions"><button type="submit">Save</button><a href="{{ cabinet_url(year) }}">Cancel</a></div>
+</form>
+{% if picker %}
+<div id="cabinet-picker" hidden data-key="{{ picker.key }}" data-project="{{ picker.project }}" data-token-url="{{ url_for('cabinet.picker_token') }}"></div>
+<script src="https://apis.google.com/js/api.js" defer></script>
+{% endif %}
+{% if kind == 'documents' %}<script src="{{ url_for('static', filename='cabinet.js') }}" defer></script>{% endif %}
+{% endblock %}

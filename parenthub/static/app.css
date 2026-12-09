@@ -441,3 +441,95 @@ body:has(.resource-quick-view[open]) main { overflow: hidden; }
   .destination-tile { transition: none; }
   .resource-quick-view, .resource-quick-view::backdrop { transition: none; }
 }
+.cabinet,
+.cabinet-section,
+.cabinet-form,
+.cabinet-card,
+.cabinet-attachments {
+  display: grid;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.cabinet-auth { max-width: 40rem; }
+
+.page-heading:has(+ .cabinet) { margin-bottom: var(--space-4); }
+
+.cabinet .panel,
+.cabinet-form { padding: var(--space-4); }
+
+.cabinet-account > * + *,
+.cabinet-year > * + *,
+.cabinet-card > * + *,
+.cabinet-form > * + * { margin-top: 0; }
+
+.cabinet-year > form { align-items: flex-end; }
+.cabinet-year button { margin: 0; }
+
+.cabinet-account,
+.cabinet-year,
+.cabinet-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cabinet-account > div:first-of-type { margin-inline-end: auto; }
+.cabinet-account img { border-radius: 50%; }
+
+.cabinet h2,
+.cabinet h3,
+.cabinet p,
+.cabinet-dialog p,
+.cabinet-form p { margin-block: 0; }
+
+.cabinet-grid,
+.cabinet-compare,
+.cabinet-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.cabinet-card,
+.cabinet-dialog,
+.cabinet-form { overflow-wrap: anywhere; }
+
+.cabinet-form { margin-block: var(--space-4); }
+.cabinet-form input[type=file] { min-width: 0; max-width: 100%; }
+
+.cabinet-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3);
+}
+
+.cabinet-full { grid-column: 1 / -1; }
+
+.cabinet-details { margin: 0; }
+.cabinet-details div + div { margin-top: var(--space-2); }
+.cabinet-details dd { margin: 0; white-space: pre-wrap; }
+
+.cabinet-dialog {
+  width: min(38rem, calc(100% - 2rem));
+  max-height: 85dvh;
+  overflow-y: auto;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+}
+
+.cabinet-dialog::backdrop { background: rgb(0 0 0 / 62%); }
+.cabinet-dialog > * + * { margin-top: var(--space-4); }
+
+.cabinet-file-links { align-items: baseline; }
+
+@media (min-width: 48rem) {
+  .cabinet-compare,
+  .cabinet-form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cabinet-grid { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+}

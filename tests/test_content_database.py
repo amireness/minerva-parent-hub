@@ -90,7 +90,7 @@ def test_missing_secret_fails_clearly(monkeypatch):
 def test_error_status_codes(client):
     assert client.get('/not-a-route').status_code == 404
     assert client.get('/shared-css/content.json').status_code == 404
-    assert client.post('/auth/register', data={'email': 'x' * 40000}).status_code == 413
+    assert client.post('/auth/google', data={'field': 'x' * (9 * 1024 * 1024 + 1)}).status_code == 413
 
 
 def test_database_failure_rolls_back_and_returns_503(client, monkeypatch):

@@ -1,5 +1,10 @@
 # Flask application architecture
 
+The current private workspace is described in
+[Google Drive cabinet](GOOGLE-DRIVE-CABINET.md). The invitation, student
+demo, and planning routes described below are historical. Their SQLite
+tables and local development commands remain available for legacy data.
+
 The local application adds private parent planning to the existing public
 guide. It is independent of Minerva and never connects to an applicant
 account. The static Pages prototype remains in index.html and js/app.js;

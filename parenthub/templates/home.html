@@ -6,8 +6,6 @@
     <h1 class="view-heading">Support your Minerva applicant</h1>
     <div class="actions">
       <a class="button" href="{{ url_for('main.guide') }}">Explore Admissions</a>
-      <a href="{{ url_for('auth.login') }}">Invited parent? Log in</a>
-      <a href="{{ url_for('auth.register') }}">Create an account</a>
     </div>
   </section>
   {% if deadline %}{% include 'deadline_feature.html' %}{% else %}

@@ -16,55 +16,26 @@
 
 ## Current state
 
-- **Published state**: Static Pages release 1.0.1 remains unchanged.
-- **Local work (2026-11-11)**: Owner-requested Flask/SQLite interview app
-  implemented in parenthub/, with authentication, private planning, reviewed
-  public content, initialization/seed commands, pytest suite, and docs.
-- **UI follow-up (2026-11-11)**: Wider navy/neutral/gold Flask UI, public
-  landing page, data-backed dashboard, five-section guidance, and six
-  official resources. 65 pytest cases and the expanded browser check pass.
-- **Local onboarding (2026-11-18)**: Invitation acceptance unlocks read-only
-  synthetic milestones. Personal planning is at /planning and public pages
-  remain accessible. Run init-db on existing local databases before trying
-  the workflow. Verification is recorded in the session entry below.
-- **Owner verification**: The owner manually tested invitation login,
-  synthetic applicant display, planning, checklist, reminders, and questions
-  before requesting a clearer signed-in overview.
-- **Signed-in overview**: Application timeline, planning tools, aid
-  preparation, and account invitations have distinct locations. Aid examples
-  are scoped to returning-student reference material. The specialist
-  interview will clarify first-year requirements and submission privacy.
-- **Parent MVP**: Home, Application progress, and Financial aid are the
-  primary destinations. The two new tables support local category
-  preparation and explicit sharing with CLI-provisioned demo students.
-  Existing local databases need init-db before running this version.
-- **Document tracking**: Financial Aid now derives progress from fictional
-  file links. The prior manual records remain in SQLite. Run init-db to
-  create the document-link table.
+- **Published state**: Static Pages release 1.0.1 and the Render demo
+  remain as published.
+- **Local cabinet**: Google OpenID Connect replaces invitations and
+  passwords. Drive consent opens a personal cabinet with year-based
+  bundles, reporting history, outcomes, and comparison. Public guides,
+  the Resource Center, and deadlines retain public access. Legacy SQLite
+  tables remain intact.
 - **Owner feedback (2026-11-11)**: The first UI was too plain, text-heavy,
   narrow, and difficult to navigate. **Why:** The parent workspace should
   be intuitive and professional, with official facts kept separate from
   private planning. See docs/WEB-DESIGN.md and Decision 057.
-- **UI redesign**: Public and parent Home share destination tiles. Help is
-  global. The exact deadline catalog awaits verified round cutoffs.
-- **Financial Aid Resource Center**: Useful Tools opens a public reference
-  search in Flask. See docs/FINANCIAL-RESOURCE-CENTER.md for country coverage
-  and coordinator questions. Platform scope is recorded in PARITY.md.
-- **Scope**: Web only. Native templates untouched. No push or deployment.
-- **Privacy**: Milestones are fictional. Official application records,
-  applicant credentials, financial details, and documents stay outside the
-  app. Questions and reminders stay local to each account.
 - **Owner clarification (2026-11-04)**: Do not suggest Minerva lacks parent
   resources. **Why:** Its Parents & Families page already covers general
-  information and links to admissions; the question is participation in
-  admissions itself, including the parent's own steps.
-- **Verification**: See docs/FLASK-VERIFICATION.md for commands and actual
-  results. Engineering checks do not establish real-parent usability.
-- **Open content limits**: Official deadlines omit years; parent access,
+  information and links to admissions. The open question concerns the
+  parent's own admissions steps.
+- **Open content limits**: Official deadlines omit years. Parent access,
   consent duties, and separate financial submission remain unconfirmed.
-- **Next**: Owner follows README setup and interview walkthrough, probes
-  the app on their own devices, and reviews the diff. Stage 00 validation
-  and real-parent feedback remain open. No release version bump until ship.
+- **Next**: Owner review with fictional files and designated OAuth test
+  accounts. Live provider testing, privacy and security review, and real
+  parent feedback remain open. See docs/GOOGLE-DRIVE-CABINET.md.
 
 ---
 
@@ -189,14 +160,17 @@ the entry retire when circumstances change).
 <!-- Append-only. Format: state found → work done → state left.
      Keep entries short: one paragraph per session. -->
 
-**2026-11-25: Admissions journey.** Found: the public guide combined
-Admissions, aid, planning, and help in one set of disclosures. Done:
-replaced it with six question-based topics using the Financial Aid
-navigator. Left: ADMISSIONS-GUIDE.md records sources and ambiguities.
-First-use comprehension still needs parent observation.
-
 **2026-11-25: Unified Financial Aid workspace.** Found: the landing
 screen required an extra click, and Useful Tools replaced the topic
 navigator. Done: opened Financial Aid directly on Understand and added
 Useful Tools to the same selector. Left: existing tool URLs and content
 remain available for a separate tool-by-tool review.
+
+
+**Google Drive financial aid cabinet.** Found: invitations and passwords
+gated a synthetic applicant workspace beside public financial aid
+resources. Done: retired the legacy web journey, added separate Google
+identity and Drive authorization, and stored validated cabinet records
+in the user's Drive. Left: mocked Flask and Chromium verification,
+Google Cloud setup and live OAuth checks pending. Existing SQLite data
+remains available for a separate migration decision.

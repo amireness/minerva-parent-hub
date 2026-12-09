@@ -1,40 +1,19 @@
 # Minerva Parent Hub: Cross-Platform Feature Parity
 
-## Local Flask application — 2026-11-11
-
-UI review follow-up: the local Flask web app now has a public landing page,
-wider planning dashboard, five-section guidance, and a six-resource library.
-It retains every existing route and private planning operation. Keyboard,
-light/dark, and phone/desktop evidence is in docs/FLASK-VERIFICATION.md.
-This is an explicit web-only redesign; native templates and the published
-static prototype are unchanged. Flask-specific palette overrides do not
-alter inherited native/static outputs.
-
-Owner explicitly limited this task to the existing web application; native
-scaffolds are excluded. No deployed feature claims change. Local engineering
-verification is recorded in docs/FLASK-VERIFICATION.md; real-parent review
-remains open. Decision 056 governs this expansion beyond the static guide.
+## Local Flask application
 
 | Capability | Web | iOS/iPadOS | macOS | tvOS | Android | Notes |
 |---|---|---|---|---|---|---|
-| Register, log in, log out | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | CSRF, hashing, protected routes; tests/test_auth.py |
-| Accept parent invitations and view synthetic applicant milestones | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Flask-only iteration; tests/test_invitations.py |
-| Read synthetic application timeline and aid preparation modules | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Web redesign only; tests/test_parent_overview.py |
-| Link fictional aid files and share their presence with a demo student | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Derived progress; local synthetic account and active invitation required |
-| Prepare a first-time aid application with glossary, examples, and checklist | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Public guidance, private checklist marks, browser-only currency practice |
-| Find Help, view deadline sources, and download verified calendar events | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Calendar export requires a verified future timestamp; tests/test_deadline_events.py |
-| Understand the product from the public homepage | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Owner-requested web-only redesign; tests/test_workspace.py |
-| Save age group and view dashboard | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | tests/test_planning.py; docs/WEB-DESIGN.md |
-| Save private checklist progress | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Applicant responsibilities remain separate; tests/test_planning.py |
-| Create/edit/delete/complete reminders | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Personal dates only; tests/test_planning.py |
-| Save/edit/delete/resolve private questions | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Never sent automatically; isolation tested |
-| Search/filter source-linked resources | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | tests/test_content_database.py |
-| Browse and search the Financial Aid Resource Center | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Public Flask scope. See docs/WEB-DESIGN.md and docs/FINANCIAL-RESOURCE-CENTER.md |
-| Read official deadlines and aid guidance | Local Flask and preserved static links | Out of scope | Out of scope | Out of scope | Out of scope | Missing year warned; no invented date/status |
+| Sign in with Google and connect or disconnect Drive | Local prototype, OAuth mocked | Deferred | Deferred | Deferred | Deferred | Owner configuration and live verification pending |
+| Organize original and translation bundles by academic year | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | Owner-defined web scope |
+| Record reporting history and outcomes, compare years | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | See docs/GOOGLE-DRIVE-CABINET.md |
+| Read Admissions, Financial Aid, and official deadlines | Local Flask and preserved static guide | Out of scope | Out of scope | Out of scope | Out of scope | Public guides and verified calendar exports |
+| Search public resources and open Resource Center Quick Views | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Owner-defined web scope |
 
-Audit: all requested local web verbs above have routes and tests; Pages
-still serves the original static guide. The inherited tables below remain
-template documentation, not claims about implemented native Hub apps.
+Invitation sign-in, synthetic applicant status, and private Planning have
+been retired from Flask. The records remain in legacy SQLite tables.
+The inherited matrices below describe the preserved static Hub and
+template scaffolds.
 
 ## Hub prototype status — 2026-11-04
 

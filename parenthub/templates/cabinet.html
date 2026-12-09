@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% from 'cabinet_components.html' import csrf, details, quick_view %}
+{% block page_heading %}
+<div class="page-heading">
+  <h1 class="view-heading">{{ title }}</h1>
+  <p>Keep your documents, reporting notes, and financial aid history organized by academic year.</p>
+</div>
+{% endblock %}
+{% block content %}
+<div class="cabinet">
+  <section class="panel cabinet-account" aria-label="Google account and Drive connection">
+    {% if g.account.picture %}<img alt="" width="36" height="36" src="{{ g.account.picture }}">{% endif %}
+    <div><strong>{{ g.account.name }}</strong>
+      <p class="caption">{{ 'Google Drive connected' if root or initialize else 'Google Drive not connected' if connect else 'Google account' }}</p>
+    </div>
+    {% if root or initialize %}
+    <div class="actions">
+      {% if root %}<a href="https://drive.google.com/drive/folders/{{ root.id }}" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>{% endif %}
+      <form method="post" action="{{ url_for('auth.disconnect') }}">{{ csrf() }}<button type="submit" class="button-quiet">Disconnect Drive</button></form>
+    </div>
+    {% endif %}
+  </section>
+  {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
+  {% if connect %}
+  <section class="panel">
+    <h2 class="section-header">Connect Google Drive</h2>
+    <p>Parent Hub can temporarily read and update files it creates or that you select. Your files stay in your Drive when you disconnect.</p>
+    <p>Use fictional files while this prototype is being tested.</p>
+    <form action="{{ url_for('auth.connect') }}" method="post">{{ csrf() }}<button type="submit">Connect Google Drive</button></form>
+    <p class="caption"><a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Manage consent in your Google Account</a></p>
+  </section>
+  {% elif initialize %}
+  <section class="panel">
+    <h2 class="section-header">Create your cabinet</h2>
+    <p>Parent Hub will create a private folder in My Drive for your records and uploads.</p>
+    <form action="{{ url_for('cabinet.initialize') }}" method="post">{{ csrf() }}<button type="submit">Create Parent Hub folder</button></form>
+  </section>
+  {% elif root %}
+  <section class="panel cabinet-year" aria-label="Academic year">
+    {% if years %}
+    <form method="get" action="{{ cabinet_url() }}" class="actions">
+      <div><label for="cabinet-year">Academic year</label>
+      <select id="cabinet-year" name="year">
+        {% for key, item in years %}<option value="{{ key }}"{% if key == selected %} selected{% endif %}>{{ item.name }}</option>{% endfor %}
+      </select></div>
+      <button type="submit" class="button-secondary">View year</button>
+    </form>
+    {% else %}
+    <p>Add an academic year to start organizing your records.</p>
+    {% endif %}
+    <div class="actions">
+      <a class="button" href="{{ url_for('cabinet.new_year') }}">Create academic year</a>
+      {% if year %}<a href="{{ url_for('cabinet.edit', year=selected, kind='year', item='details') }}">Rename year</a>{% endif %}
+      {% if previous %}<a href="{{ url_for('cabinet.compare', year=selected) }}">Compare with previous year</a>{% endif %}
+    </div>
+  </section>
+  {% if year %}
+  <section class="cabinet-section" aria-labelledby="cabinet-docs">
+    <div class="cabinet-section-header">
+      <h2 id="cabinet-docs" class="section-header">Document bundles</h2>
+      <a class="button button-secondary" href="{{ url_for('cabinet.edit', year=selected, kind='documents', item='new') }}">Add document</a>
+    </div>
+    <div class="cabinet-grid">
+      {% for key, entry in documents.items() %}
+      <article class="panel cabinet-card">
+        <h3 class="body-strong"><a data-cabinet-dialog="doc-{{ key }}" href="{{ url_for('cabinet.document', year=selected, item=key) }}">{{ entry.title }}</a></h3>
+        {% if entry.country or entry.period %}<p>{{ [entry.country, entry.period]|select|join(' · ') }}</p>{% endif %}
+        <div class="actions cabinet-file-links">
+          {% for slot, label in [('original', 'Original'), ('translation', 'English translation')] %}
+          {% if slot in entry.files %}
+          <a href="{{ url_for('cabinet.open_file', year=selected, item=key, slot=slot) }}" target="_blank" rel="noopener noreferrer" aria-label="{{ label }} for {{ entry.title }}">{{ label }}</a>
+          {% else %}
+          <span class="caption">{{ 'Original not added' if slot == 'original' else 'Translation not added' }}</span>
+          {% endif %}
+          {% endfor %}
+        </div>
+        <dialog class="cabinet-dialog" id="doc-{{ key }}" aria-labelledby="title-{{ key }}">
+          <div class="cabinet-section-header">
+            <h2 id="title-{{ key }}" class="section-header">{{ entry.title }}</h2>
+            <form method="dialog"><button autofocus class="button-quiet">Close</button></form>
+          </div>
+          {{ quick_view(entry, selected, key, reports) }}
+        </dialog>
+      </article>
+      {% else %}<p>No document bundles saved for this year.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="cabinet-section" aria-labelledby="cabinet-reports">
+    <div class="cabinet-section-header">
+      <h2 id="cabinet-reports" class="section-header">Reporting history</h2>
+      <a class="button button-secondary" href="{{ url_for('cabinet.edit', year=selected, kind='reports', item='new') }}">Add reporting entry</a>
+    </div>
+    <p>Previous reporting choices are for reference. Check current-year requirements before reusing information.</p>
+    <div class="cabinet-grid">
+      {% for key, entry in reports.items() %}
+      <article class="panel cabinet-card">
+        <h3 class="body-strong"><a href="{{ url_for('cabinet.edit', year=selected, kind='reports', item=key) }}">{{ entry.title }}</a></h3>
+        {{ details(entry, {'meaning': 'English reference meaning', 'category': 'Category or answer used', 'field': 'Application field'}) }}
+        <p class="caption">Your record · Updated {{ entry.updated[:10] }}</p>
+        <a href="{{ url_for('cabinet.remove', year=selected, kind='reports', item=key, slot='entry') }}">Delete entry</a>
+      </article>
+      {% else %}<p>No reporting entries saved for this year.</p>{% endfor %}
+    </div>
+  </section>
+  <section class="cabinet-section" aria-labelledby="cabinet-outcome">
+    <div class="cabinet-section-header">
+      <h2 id="cabinet-outcome" class="section-header">Financial aid outcome</h2>
+      <a class="button button-secondary" href="{{ url_for('cabinet.edit', year=selected, kind='outcome', item='details') }}">{{ 'Edit outcome' if outcome else 'Record outcome' }}</a>
+    </div>
+    {% if outcome %}
+    <article class="panel cabinet-card">
+      <p class="caption">Your record</p>
+      {{ details(outcome, {'status': 'Application status', 'date': 'Decision date', 'title': 'Package reference or title', 'funding': 'Funding summary', 'notes': 'Outcome notes'}) }}
+      {% for key in outcome.documents if key in documents %}
+      <p><a href="{{ url_for('cabinet.document', year=selected, item=key) }}">{{ documents[key].title }}</a></p>
+      {% endfor %}
+      <a href="{{ url_for('cabinet.remove', year=selected, kind='outcome', item='details', slot='entry') }}">Delete outcome</a>
+    </article>
+    {% else %}<p>No outcome saved for this year.</p>{% endif %}
+  </section>
+  {% endif %}
+  {% else %}
+  <a href="{{ cabinet_url() }}">Return to your records</a>
+  {% endif %}
+</div>
+<script src="{{ url_for('static', filename='cabinet.js') }}" defer></script>
+{% endblock %}

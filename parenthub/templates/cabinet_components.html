@@ -1,0 +1,40 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+{% macro details(entry, fields) %}
+<dl class="cabinet-details">
+  {% for key, label in fields.items() if entry.get(key) %}
+  <div><dt>{{ label }}</dt><dd>{{ entry[key] }}</dd></div>
+  {% endfor %}
+</dl>
+{% endmacro %}
+{% macro attachments(entry, year, item) %}
+<div class="cabinet-attachments">
+  {% for slot, label in [('original', 'Original'), ('translation', 'English translation')] %}
+  <div>
+    {% if entry.files.get(slot) %}
+    <strong>{{ label }}</strong>
+    <div class="actions">
+      <a href="{{ url_for('cabinet.open_file', year=year, item=item, slot=slot) }}" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
+      <a href="{{ url_for('cabinet.open_file', year=year, item=item, slot=slot, download=1) }}" target="_blank" rel="noopener noreferrer">Download</a>
+      <a href="{{ url_for('cabinet.remove', year=year, kind='documents', item=item, slot=slot) }}" aria-label="Remove {{ label }}">Remove attachment</a>
+    </div>
+    {% else %}
+    <p class="caption">{{ 'Original not added' if slot == 'original' else 'Translation not added' }}</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+{% macro quick_view(entry, year, item, reports) %}
+{{ details(entry, {'kind': 'Document type', 'country': 'Country', 'language': 'Original language',
+                   'period': 'Reporting period', 'issuer': 'Issuing organization', 'notes': 'Notes'}) }}
+{{ attachments(entry, year, item) }}
+<div class="actions">
+  <a href="{{ url_for('cabinet.edit', year=year, kind='documents', item=item) }}">Edit details</a>
+  <a href="{{ url_for('cabinet.edit', year=year, kind='documents', item=item, _anchor='file-translation') }}">{{ 'Replace translation' if entry.files.translation else 'Add translation' }}</a>
+</div>
+{% set related = namespace(found=false) %}
+{% for key, report in reports.items() if item in report.documents %}
+{% if not related.found %}<h3 class="section-header">Related reporting history</h3>{% set related.found = true %}{% endif %}
+<p><a href="{{ url_for('cabinet.edit', year=year, kind='reports', item=key) }}">{{ report.title }}</a></p>
+{% endfor %}
+{% endmacro %}

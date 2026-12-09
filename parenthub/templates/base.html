@@ -19,31 +19,21 @@
           Parent Hub
         </a>
         <nav class="primary-nav" aria-label="Main navigation">
-          {% set planning_section = request.endpoint == 'main.planning' or (request.blueprint == 'tracking') %}
-          {% set student_view = current_user.is_authenticated and code != 503 and current_user.student %}
-          {% if student_view %}
-          {% set links = [('main.student_preparation', 'Shared documents'), ('main.financial_aid', 'Financial aid')] %}
-          {% elif current_user.is_authenticated %}
-          {% set links = [('main.dashboard', 'Home'), ('main.application_progress', 'Application'), ('main.financial_aid', 'Financial Aid'), ('main.planning', 'Planning')] %}
-          {% else %}
           {% set links = [('main.guide', 'Admissions'), ('main.financial_aid', 'Financial Aid'), ('main.deadlines', 'Deadlines')] %}
-          {% endif %}
           {% for endpoint, label in links %}
-          <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% elif (endpoint == 'main.financial_aid' and request.endpoint in ['main.manage_document', 'main.open_document']) or (endpoint == 'main.planning' and planning_section) %}aria-current="true"{% endif %}>{{ label }}</a>
+          <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
           {% endfor %}
           <a class="help-nav" href="{{ url_for('main.help_center') }}" {% if request.endpoint == 'main.help_center' %}aria-current="page"{% endif %}>{{ icon('help') }} Help</a>
         </nav>
         <div class="account-actions">
-          {% if current_user.is_authenticated %}
-          {% if not student_view %}
-          <a class="login-link" href="{{ url_for('main.account') }}" {% if request.endpoint == 'main.account' %}aria-current="page"{% endif %}>Account</a>
-          {% endif %}
+          {% if g.account %}
+          <a class="login-link" href="{{ url_for('cabinet.home') }}" {% if request.blueprint == 'cabinet' %}aria-current="page"{% endif %}>My Records</a>
           <form action="{{ url_for('auth.logout') }}" method="post" class="inline-form">
             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" class="button-quiet">Log out</button>
+            <button type="submit" class="button-quiet">Sign out</button>
           </form>
           {% else %}
-          <a href="{{ url_for('auth.login') }}" class="login-link" {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Log in</a>
+          <a href="{{ url_for('auth.login') }}" class="login-link" {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Sign in with Google</a>
           {% endif %}
         </div>
       </div>
@@ -59,13 +49,6 @@
           <h1 class="view-heading">{{ title }}</h1>
         </div>
         {% endblock %}
-        {% if current_user.is_authenticated and planning_section %}
-        <nav class="section-nav" aria-label="Planning tools">
-          {% for endpoint, label in [('tracking.checklist', 'Checklist'), ('tracking.reminders', 'Reminders'), ('tracking.questions', 'Questions')] %}
-          <a href="{{ url_for(endpoint) }}" {% if request.endpoint == endpoint %}aria-current="page"{% endif %}>{{ label }}</a>
-          {% endfor %}
-        </nav>
-        {% endif %}
         {% block content %}{% endblock %}
         <footer class="site-footer">
           <div>
@@ -77,7 +60,7 @@
             <a href="https://www.minerva.edu/parents-families/" target="_blank" rel="noopener noreferrer">Minerva's Parents &amp; Families resources</a>
             <a href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener noreferrer">Official admissions</a>
           </nav>
-          <p class="caption footer-note">Your planning stays here. Applicant accounts, application status, and confidential financial information stay with the official services.</p>
+          <p class="caption footer-note">Use Minerva's official services for applications and submissions.</p>
         </footer>
       </div>
     </main>

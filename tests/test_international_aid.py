@@ -1,11 +1,5 @@
 import pytest
 
-from conftest import post
-from parenthub.aid_guidance import STEP_PREFIX
-from parenthub.extensions import db
-from parenthub.models import ChecklistItem, UserChecklistProgress
-
-
 def test_public_preparation_has_connected_guides_and_no_upload(client):
     page = client.get('/financial-aid')
     assert page.status_code == 200
@@ -27,8 +21,8 @@ def test_public_preparation_has_connected_guides_and_no_upload(client):
     assert 'id="term-income"' in tool and ' open>' in tool
 
 
-def test_learning_journey_explains_aid_before_preparation(parent):
-    page = parent.get('/financial-aid')
+def test_learning_journey_explains_aid_before_preparation(client):
+    page = client.get('/financial-aid')
     assert page.status_code == 200 and 'What is financial aid?' in page.text
     topics = [
         ('understand', 'Financial aid helps students', 'process'),
@@ -38,14 +32,14 @@ def test_learning_journey_explains_aid_before_preparation(parent):
         ('offer', 'Expected family contribution', None),
     ]
     for key, content, following in topics:
-        page = parent.get('/financial-aid?view=learn&topic=' + key)
+        page = client.get('/financial-aid?view=learn&topic=' + key)
         assert page.status_code == 200
         assert content in page.text and 'Save and next' not in page.text
         expected = f'topic={following}">Next' if following else 'view=tools">Useful Tools'
         assert expected in page.text
         assert 'Review checklist' not in page.text and 'Keep real financial details' not in page.text
         assert ('Official Minerva Financial Aid' in page.text) == (key == 'forms')
-    assert parent.get('/financial-aid?view=learn&topic=invalid').status_code == 404
+    assert client.get('/financial-aid?view=learn&topic=invalid').status_code == 404
 
 
 @pytest.mark.parametrize(('query', 'destination'), [
@@ -63,18 +57,3 @@ def test_retired_preparation_urls_redirect(client, query, destination):
     assert response.status_code == 302
     assert response.location == destination
     assert client.get(response.location).status_code == 200
-
-
-def test_retired_checklist_preserves_private_progress(app, parent):
-    with app.app_context():
-        item_id = db.session.scalar(db.select(ChecklistItem.id).where(ChecklistItem.slug == STEP_PREFIX + 'start'))
-    response = post(parent, f'/checklist/{item_id}', {'completed': 'y', 'advance': '1'},
-                    source='/checklist')
-    assert response.location.endswith('/financial-aid?view=step&step=forms')
-    page = parent.get('/financial-aid?view=review', follow_redirects=True).text
-    assert 'Useful Tools' in page and 'prepared' not in page
-    assert '0 of 5' in parent.get('/planning').text
-    assert '/checklist/' + str(item_id) not in parent.get('/checklist').text
-    with app.app_context():
-        mark = db.session.scalar(db.select(UserChecklistProgress).where(UserChecklistProgress.item_id == item_id))
-        assert mark.completed
