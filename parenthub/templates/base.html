@@ -16,9 +16,7 @@
     <header class="site-header">
       <div class="header-inner">
         <a class="brand" href="{{ url_for('main.home') }}" aria-label="Minerva Parent Hub home">
-          <span class="brand-mark" aria-hidden="true">P<span>H</span>
-          </span>
-          <span>Parent Hub</span>
+          Parent Hub
         </a>
         <nav class="primary-nav" aria-label="Main navigation">
           {% set planning_section = request.endpoint == 'main.planning' or (request.blueprint == 'tracking') %}
@@ -45,7 +43,7 @@
             <button type="submit" class="button-quiet">Log out</button>
           </form>
           {% else %}
-          <a href="{{ url_for('auth.login') }}" class="login-link">Log in</a>
+          <a href="{{ url_for('auth.login') }}" class="login-link" {% if request.endpoint == 'auth.login' %}aria-current="page"{% endif %}>Log in</a>
           {% endif %}
         </div>
       </div>
@@ -72,7 +70,7 @@
         <footer class="site-footer">
           <div>
             <strong>Parent Hub</strong>
-            <p class="caption">Independent prototype · Not an official Minerva admissions portal.</p>
+            <p class="caption footer-disclaimer">Independent prototype · Not an official Minerva admissions portal.</p>
           </div>
           <nav aria-label="Footer navigation">
             <a href="{{ url_for('main.financial_aid') }}">Financial aid</a>

@@ -35,20 +35,19 @@ roles, and links to public Minerva sources on each topic.
 
 ## Appearance and content
 
-Updated at the owner's request, 2026-11-11: Flask uses a restrained navy,
-warm neutral, and gold identity, generated from Flask overrides in
-design-tokens.json by tools/flask_design_tokens.mjs. Shared static tokens
-and unused native templates stay unchanged. This web-only scope supersedes
-the inherited all-platform palette rollout.
+Flask uses the January 2025 Minerva University Brand Standards palette.
+White, Obsidian, Charcoal, and warm grays define the surfaces. Goldenrod
+and Tangerine accent interactive elements and use Obsidian for button text.
+Generate the Flask overrides in design-tokens.json with
+tools/flask_design_tokens.mjs. The header uses the plain Parent Hub name.
 Use one centered content column for Home and Application progress.
 Financial Aid uses the wider workspace, with document rows that stack on
 small screens. Preserve the existing responsive planning layouts. Use
 44px controls, compact navigation,
 active-page markers, and a consistent footer. Cards organize sections;
 individual list rows use spacing/dividers, not repeated tinted boxes.
-Home explains the product to visitors. Serif display titles and system body text require no
-external downloads. Preserve automatic light/dark themes. Gold is a brand
-accent, never the sole status indicator.
+Home explains the product to visitors. Use Helvetica Neue, Helvetica, and
+Arial for headings and body text. Preserve automatic light/dark themes.
 Keep the original source-derived guidance and confirmation questions.
 Checklist entries distinguish personal preparation from applicant duties.
 Completion is personal planning, never an application status. Official
@@ -66,7 +65,7 @@ or removing a file clears the share. Category examples come from
 returning-student guidance. First-year details await the specialist interview.
 
 Financial Aid opens directly on Understand. Its five learning topics
-use Next and Back, with short labels and a green selected-row indicator
+use Next and Back, with short labels and a Goldenrod selected-row indicator
 in the desktop sidebar and native mobile disclosure. Keep one heading
 per topic. Put official requirements beside the Forms topic and give
 families direct access to Useful Tools in the same topic workspace. Legacy preparation links lead
