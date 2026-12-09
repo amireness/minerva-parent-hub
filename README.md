@@ -1,62 +1,70 @@
 # Minerva Parent Hub
 
-Minerva Parent Hub is a parent-focused prototype that helps families understand
-Minerva University's admissions and financial aid processes. It's an independent
-project and is unaffiliated with Minerva's official portal.
+Minerva Parent Hub is an independent prototype developed as part of the Minerva
+Admissions AI Research project. It helps parents of prospective students,
+especially international families, navigate admissions and financial aid
+information.
 
-## What it does
+## Live application
 
-- The public **Admissions** guide covers application steps and deadlines.
-- The public **Financial Aid** guide explains the aid process and how to prepare.
-- Demo **parent accounts** offer a view of sample application progress and a
-  **Planning** area for checklists, reminders, and questions.
+**[Live Demo](https://minerva-parent-hub.onrender.com/)**
 
-## Live website
+The free Render service may take a minute to start after inactivity.
 
-[Open Minerva Parent Hub](https://minerva-parent-hub.onrender.com/)
+## Current features
+
+### Public resources
+
+- **Admissions guide** with application steps and links to official Minerva resources.
+- **Financial Aid guide** covering the process, forms, parent responsibilities,
+  and how to read an aid offer.
+- **Financial Aid Resource Center** with searchable terminology, country-specific
+  financial document references, and external resources. Quick View dialogs
+  explain terms, documents, and tools without leaving the library.
+- **Translation and currency guidance** with a fictional Kazakhstan payslip
+  shown in Russian and English, currency references, and a practice converter.
+- **Deadlines** by admission round, with official sources and links to plan ahead.
+
+### Prototype parent accounts
+
+- Invitation codes link parent accounts to synthetic applicants and sample
+  application progress.
+- Signed-in parents can save planning checklists, reminders, and questions.
 
 ## Run locally
 
-Install Python 3.10 or later, then clone the repository and create a virtual environment.
-
-```sh
-git clone https://github.com/amireness/minerva-parent-hub.git
-cd minerva-parent-hub
-python -m venv .venv
-```
-
-Activate the environment and set a Flask secret for this terminal session.
-
-In Bash, use `source .venv/bin/activate` on macOS and Linux or
-`source .venv/Scripts/activate` in Git Bash on Windows. Then run
+Install Git and Python 3.10 or later, with Python available on your PATH. In
+Windows Git Bash, run these commands from the directory where you want the clone.
 
 ```bash
-export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-```
-
-In Windows PowerShell, run
-
-```powershell
-.\.venv\Scripts\Activate.ps1
-$env:SECRET_KEY = python -c 'import secrets; print(secrets.token_hex(32))'
-```
-
-Install dependencies, initialize SQLite and load the public guide content, then start Flask.
-
-```sh
+git clone --branch feature/parent-invitations https://github.com/amireness/minerva-parent-hub.git
+cd minerva-parent-hub
+python -m venv .venv
+source .venv/Scripts/activate
 python -m pip install -r requirements.txt
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 python -m flask --app parenthub prepare-db
 python -m flask --app parenthub run
 ```
 
-Open [http://127.0.0.1:5000/](http://127.0.0.1:5000/).
+Open [Parent Hub locally](http://127.0.0.1:5000/). The database preparation command
+creates the SQLite tables and loads the public content.
 
-## Run tests
+## Tests
 
-```sh
+Run the suite from the repository root with the virtual environment active.
+
+```bash
 python -m pytest
 ```
 
 ## Tech stack
 
-Flask, Python, SQLite, and HTML/CSS/JavaScript.
+Python, Flask, SQLite, HTML, CSS, and JavaScript. The demo is hosted on Render.
+
+## Disclaimer
+
+Parent Hub is an independent research prototype, not an official Minerva
+University admissions or financial aid system. It provides general information.
+Minerva University makes official financial aid eligibility and document
+acceptance decisions.
