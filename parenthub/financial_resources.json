@@ -1,0 +1,249 @@
+{
+  "countries": {"kz": "Kazakhstan", "in": "India", "br": "Brazil"},
+  "featured": ["kz-employment-certificate", "allowance", "deepl"],
+  "sources": {
+    "kz-labor": {"label": "Kazakhstan Labor Code, Article 62 (Russian)", "url": "https://old.adilet.zan.kz/rus/docs/K1500000414"},
+    "kz-labor-kk": {"label": "Kazakhstan Labor Code, Article 62 (Kazakh)", "url": "https://adilet.zan.kz/kaz/docs/K1500000414"},
+    "in-tax-rules": {"label": "India Income Tax Rules 2026, Form No. 130 (PDF)", "url": "https://www.incometax.gov.in/iec/foportal/sites/default/files/2026-03/En-Notified-IT-Rules-2026-20-03-2026.pdf#page=742"},
+    "br-annual": {"label": "Receita Federal, income and withholding statement", "url": "https://www.gov.br/receitafederal/pt-br/assuntos/meu-imposto-de-renda/malha-fiscal/antecipacao/rendimentos-recebidos-de-empresa/imposto-retido-na-fonte"},
+    "br-payer": {"label": "Receita Federal, Dirf 2025 FAQ, section 12 (PDF)", "url": "https://www.gov.br/receitafederal/pt-br/centrais-de-conteudo/publicacoes/perguntas-e-respostas/dirf/dirf2025-perguntas-respostas-v20241230.pdf/@@download/file#page=31"},
+    "cfpb": {"label": "Consumer Financial Protection Bureau glossary", "url": "https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/glossary/"},
+    "bank-statement": {"label": "CFPB guide to checking accounts and statements", "url": "https://files.consumerfinance.gov/f/documents/cfpb_adult-fin-ed_consumer-guide-to-managing-your-checking-account.pdf#page=2"},
+    "irs": {"label": "IRS examples of taxable income (United States)", "url": "https://www.irs.gov/filing/taxable-income"},
+    "irs-glossary": {"label": "IRS tax glossary (United States)", "url": "https://apps.irs.gov/app/understandingTaxes/student/glossary.jsp"},
+    "child-benefit": {"label": "GOV.UK Child Benefit", "url": "https://www.gov.uk/child-benefit"},
+    "employer-allowance": {"label": "HMRC employer cash allowances", "url": "https://www.gov.uk/expenses-and-benefits-cash-sum-payments/overview"},
+    "pension-supplement": {"label": "Services Australia Pension Supplement", "url": "https://www.servicesaustralia.gov.au/pension-supplement"},
+    "social-assistance": {"label": "World Bank social assistance indicators", "url": "https://www.worldbank.org/en/data/datatopics/aspire/indicator/social-assistance"},
+    "minerva-aid": {"label": "Minerva University Financial Aid", "url": "https://www.minerva.edu/undergraduate/financial-aid/"},
+    "minerva-center": {"label": "Minerva's Financial Aid Center (applicant login)", "url": "https://www.minerva.edu/financial-aid-center/"},
+    "deepl-files": {"label": "DeepL document translation", "url": "https://www.deepl.com/en/translator/files"},
+    "deepl-terms": {"label": "DeepL free service terms", "url": "https://www.deepl.com/en/terms-of-use"},
+    "deepl-privacy": {"label": "DeepL privacy policy", "url": "https://www.deepl.com/en/privacy"},
+    "wise-rates": {"label": "Wise currency converter", "url": "https://wise.com/gb/currency-converter/"},
+    "ecb-rates": {"label": "European Central Bank reference rates", "url": "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html"},
+    "css-currency": {"label": "College Board guidance on home currency", "url": "https://cssprofile.collegeboard.org/help-center/do-i-complete-css-profile-my-home-countrys-currency"}
+  },
+  "minerva_context": {
+    "description": "Minerva's undergraduate aid page lists income statements, including tax returns, W-2s, or local equivalents, and bank statements from the last 12 months.",
+    "source": "minerva-aid"
+  },
+  "documents": [
+    {
+      "id": "kz-employment-certificate", "country": "kz",
+      "summary": "See how an employer can document a job and salary.",
+      "original_name": "Справка с указанием специальности (квалификации, должности), времени работы и размера заработной платы",
+      "language": "ru", "language_name": "Russian",
+      "title": "Employer certificate of employment and salary",
+      "category": "Employment income",
+      "description": "Article 62 of Kazakhstan's Labor Code describes a certificate that a current or former worker can request to document their employment and salary.",
+      "issuer": "The worker's employer.",
+      "contents": ["Occupation, qualification or position", "Time worked", "Salary amount"],
+      "terminology": "The Russian title reproduces the descriptive wording in Article 62. The English title is a reference translation. Employers may use shorter titles.",
+      "ambiguity": "The certificate describes a job and salary. A payslip can give payment and deduction details for an individual period. Check the period and whether the certificate specifies gross or net pay.",
+      "confirm": "Ask whether this certificate can serve as a local income statement for your case, which period to cover, and what translation format is required.",
+      "aliases": ["income certificate", "salary certificate", "proof of earnings", "справка о доходах", "справка о заработной плате", "жалақы мөлшері көрсетілген анықтама"],
+      "sources": ["kz-labor", "kz-labor-kk"],
+      "verified_on": "2026-12-08", "verification_status": "Verified general document information"
+    },
+    {
+      "id": "in-form-130", "country": "in",
+      "summary": "Identify a certificate for tax deducted at source.",
+      "original_name": "Form No. 130", "language": "en", "language_name": "English",
+      "title": "Form 130 tax deduction certificate",
+      "category": "Income and withholding",
+      "description": "India's Income-tax Rules, 2026 prescribe Form 130 to record tax deducted at source on salary or on qualifying pension or interest income for specified senior citizens.",
+      "issuer": "Employer for salary. The specified bank issues it in the applicable senior-citizen case.",
+      "contents": ["Employer or specified bank details", "Tax year and applicable employment period", "Amounts paid or credited and tax deducted"],
+      "terminology": "TDS means tax deducted at source. Check the tax year and form number printed on the document.",
+      "ambiguity": "The payer issues the certificate. A tax return is filed by or on behalf of the taxpayer and may cover income from several sources.",
+      "confirm": "Ask whether the certificate is sufficient for the requested period or whether Minerva also needs a tax return or separate income records.",
+      "aliases": ["form no 130", "TDS", "salary certificate", "income certificate", "withholding certificate"],
+      "sources": ["in-tax-rules"],
+      "verified_on": "2026-12-08", "verification_status": "Verified general document information"
+    },
+    {
+      "id": "br-income-withholding", "country": "br",
+      "summary": "Read a payer’s annual income and withholding statement.",
+      "original_name": "Comprovante de Rendimentos Pagos e de Imposto sobre a Renda Retido na Fonte",
+      "language": "pt-BR", "language_name": "Portuguese",
+      "title": "Annual statement of income paid and income tax withheld",
+      "category": "Income and withholding",
+      "description": "Receita Federal describes an annual statement showing income paid and income tax held back by the payer.",
+      "issuer": "The payer, such as an employer.",
+      "contents": ["Income paid during the reporting year", "Income tax withheld at source, where applicable"],
+      "terminology": "The official guidance also uses the short title Comprovante de Rendimentos. IRRF refers to income tax withheld at source.",
+      "ambiguity": "This is a payer's annual statement. Receita Federal distinguishes it from monthly payslips and asks taxpayers to compare the withholding figures.",
+      "confirm": "Ask whether the annual statement is sufficient for your case, which year Minerva wants, and whether a translation or tax return is also required.",
+      "aliases": ["comprovante de rendimentos", "IRRF", "income certificate", "withholding certificate", "contracheque"],
+      "sources": ["br-annual", "br-payer"],
+      "verified_on": "2026-12-08", "verification_status": "Verified general document information"
+    }
+  ],
+  "terms": [
+    {
+      "id": "allowance", "title": "Allowance",
+      "summary": "Tell apart benefits, supplements, and employment allowances.",
+      "description": "The word allowance can describe several kinds of payments. Its meaning depends on the country, the program or employer, and the reason for the payment.",
+      "examples": ["Government assistance for people who qualify under a support program.", "Child benefits paid to help with the costs of raising children.", "A pension supplement paid alongside an eligible benefit.", "An employment allowance for costs such as travel or meals."],
+      "note": "Look for the issuing organization, purpose, original-language name, and source document. A direct translation may leave those clues out. Ask Minerva how to describe the specific payment.",
+      "aliases": ["government allowance", "pension allowance", "child allowance", "employment allowance", "benefit payment"],
+      "sources": ["social-assistance", "child-benefit", "pension-supplement", "employer-allowance"]
+    },
+    {
+      "id": "gross-net-income", "title": "Gross income versus net income",
+      "summary": "Find the difference between pay before and after deductions.",
+      "description": "On a payslip, gross pay is the amount before deductions. Net pay is what remains after deductions such as tax or retirement contributions.",
+      "note": "On a business or tax record, net can refer to different deductions. Check the lines included and the period covered.",
+      "aliases": ["gross pay", "net pay", "take-home pay", "before taxes", "after deductions"], "sources": ["cfpb"]
+    },
+    {
+      "id": "salary-wages", "title": "Salary versus wages",
+      "summary": "Identify fixed pay and pay based on time worked.",
+      "description": "Both are pay from employment. Salary commonly means a fixed amount for a pay period or year. Wages often depend on time worked, such as hours or days.",
+      "note": "A form may use wages broadly for several kinds of employee pay. Read its definition and check the pay period.",
+      "aliases": ["hourly pay", "employment earnings", "salary"], "sources": ["cfpb", "irs-glossary"]
+    },
+    {
+      "id": "self-employment", "title": "Self-employment income",
+      "summary": "Distinguish business receipts from earnings after expenses.",
+      "description": "Income earned through your own work or business, such as freelance services or selling goods. Business receipts can differ from earnings after expenses.",
+      "aliases": ["freelance", "business income", "contractor", "gig work"], "sources": ["irs", "irs-glossary"]
+    },
+    {
+      "id": "pension", "title": "Pension",
+      "summary": "Distinguish pension payments from contributions and supplements.",
+      "description": "A pension is income paid under a pension scheme, commonly in retirement. Depending on the country and scheme, the payer may be a public agency, employer plan, or pension provider.",
+      "note": "Check whether the record shows a pension payment, a contribution to a plan, or a separate allowance or supplement.",
+      "aliases": ["pension allowance", "pension income", "retirement pension"], "sources": ["cfpb", "pension-supplement"]
+    },
+    {
+      "id": "retirement-benefits", "title": "Retirement benefits",
+      "summary": "Recognize payments, withdrawals, and balances.",
+      "description": "A broad label for benefits associated with retirement. The underlying record may show a pension payment, a withdrawal from a retirement plan, or a separate supplement.",
+      "note": "Identify the scheme and whether the document shows a payment, a balance, or a contribution.",
+      "aliases": ["retirement payments", "pension supplement", "retirement distribution"], "sources": ["irs", "pension-supplement"]
+    },
+    {
+      "id": "child-benefit", "title": "Child benefit",
+      "summary": "Recognize payments that support people raising children.",
+      "description": "A payment under a program that supports people raising or responsible for children. The issuing agency and program rules determine what the payment represents.",
+      "note": "The United Kingdom's Child Benefit is one example. Similar words in another country can refer to a different program.",
+      "aliases": ["child allowance", "family benefit", "child support benefit"], "sources": ["child-benefit"]
+    },
+    {
+      "id": "social-assistance", "title": "Social assistance",
+      "summary": "Understand the purpose of public support programs.",
+      "description": "Public support programs can provide cash, goods, or services to people in need. Social assistance often refers to support that does not require prior contributions.",
+      "note": "Program names, eligibility, and payment purposes vary. Use the issuing agency's description for the specific program.",
+      "aliases": ["government support", "public assistance", "government assistance", "cash transfer"], "sources": ["social-assistance"]
+    },
+    {
+      "id": "taxable-income", "title": "Taxable income",
+      "summary": "See why taxable income can differ from take-home pay.",
+      "description": "Income subject to tax under the applicable rules. Your local tax authority determines which income, deductions, and exemptions count.",
+      "note": "Taxable income, total receipts, and take-home pay can be different figures.",
+      "aliases": ["taxable earnings", "taxable pay", "tax base"], "sources": ["irs", "irs-glossary"]
+    },
+    {
+      "id": "tax-return", "title": "Tax return",
+      "summary": "Recognize a filing to a tax authority.",
+      "description": "A filing that reports income and other relevant information to a tax authority for a specified tax period.",
+      "note": "An employer's tax withholding certificate may help prepare a return. The return is a separate record and can cover additional sources of income.",
+      "aliases": ["income tax return", "tax declaration", "tax filing"], "sources": ["irs-glossary", "in-tax-rules"]
+    },
+    {
+      "id": "income-certificate", "title": "Income certificate",
+      "summary": "Identify records that confirm income.",
+      "description": "A broad English label for documents that confirm income. A country's employer certificate may describe salary, while a payer's withholding statement also records tax held back.",
+      "note": "Use the original title, issuer and dates to identify the record. See the country examples and confirm which evidence Minerva needs.",
+      "aliases": ["earnings certificate", "proof of income", "income statement", "salary certificate"], "sources": ["kz-labor", "br-annual"]
+    },
+    {
+      "id": "assets", "title": "Financial assets",
+      "summary": "Recognize holdings such as savings and investments.",
+      "description": "Money or holdings with financial value, such as bank deposits and investments.",
+      "note": "A statement may show the value at a particular date. Follow the relevant form's instructions about what to include and which date to use.",
+      "aliases": ["savings", "investments", "holdings"], "sources": ["cfpb"]
+    },
+    {
+      "id": "bank-statements", "title": "Bank statements",
+      "summary": "Find balances and transactions for a statement period.",
+      "description": "Records issued by a bank for an account over a period. They can show deposits, withdrawals, and balances.",
+      "note": "Look at the dates and account type on each statement. A closing balance is a snapshot at the end of its statement period.",
+      "aliases": ["account statement", "transaction history", "bank balance"], "sources": ["bank-statement", "minerva-aid"]
+    },
+    {
+      "id": "currency-conversion", "title": "Currency conversion",
+      "summary": "Read an exchange rate, its direction, and its date.",
+      "description": "Expressing an amount in another currency using an exchange rate. The rate has a direction and a date.",
+      "note": "Reference rates provide estimates and can differ from transaction rates. College Board says to use your home currency for the CSS Profile. Ask Minerva about its separate forms.",
+      "aliases": ["exchange rate", "forex", "conversion"], "sources": ["ecb-rates", "css-currency"]
+    },
+    {
+      "id": "annual-monthly", "title": "Annual versus monthly income",
+      "summary": "Check the period a pay figure covers.",
+      "description": "Annual income covers a year. Monthly income covers one month. A single month's pay may be different from other months if hours, bonuses, or employment change.",
+      "note": "Check the start and end dates and compare figures for the same period.",
+      "aliases": ["yearly pay", "monthly pay", "reporting period", "annual salary"], "sources": ["br-annual", "irs-glossary"]
+    }
+  ],
+  "external": [
+    {
+      "id": "deepl", "title": "DeepL document translation", "category": "Document translation",
+      "action": "Open DeepL",
+      "summary": "Translate a blank form or an excerpt without personal details.",
+      "caution": "Keep private financial records out of online translators.",
+      "description": "A third-party machine translation service for supported document files and languages.",
+      "use": "Read a blank form or understand wording from an excerpt that contains no personal information.",
+      "limitations": "Machine translation can miss the meaning of local financial terms and does not certify a translation. DeepL's free terms prohibit processing personal or confidential content.",
+      "privacy": "Keep real financial records out of online translators. Review the provider's privacy terms before using its service.",
+      "source_type": "Provider documentation", "destination": "deepl-files", "sources": ["deepl-files", "deepl-terms", "deepl-privacy"],
+      "aliases": ["translate", "translation", "document language", "machine translation"]
+    },
+    {
+      "id": "ecb", "title": "European Central Bank exchange rates", "category": "Currency reference",
+      "action": "Open ECB rates",
+      "summary": "Look up a dated exchange rate against the euro.",
+      "caution": "For reference only. Currency coverage varies.",
+      "description": "The ECB publishes dated rates for a selection of currencies against the euro and offers historical series.",
+      "use": "Look up a dated euro-based reference rate when the currency is listed.",
+      "limitations": "The ECB publishes these rates for information. Coverage is limited and rates may differ from transaction prices.",
+      "source_type": "Official central bank source", "destination": "ecb-rates", "sources": ["ecb-rates"],
+      "aliases": ["currency converter", "foreign exchange", "historical exchange rates", "EUR"]
+    },
+    {
+      "id": "wise", "title": "Wise currency converter", "category": "Currency reference",
+      "action": "Open Wise converter",
+      "summary": "Compare currencies at indicative mid-market rates.",
+      "caution": "Rates can differ from the cost of a transfer.",
+      "description": "A commercial converter that displays mid-market rates and recent rate history for supported currencies.",
+      "use": "Compare currency units or check an indicative rate for a supported currency pair.",
+      "limitations": "Rates can change and may differ from the total cost of a transfer. Follow the reporting instructions of the form you are using.",
+      "source_type": "Provider documentation", "destination": "wise-rates", "sources": ["wise-rates"],
+      "aliases": ["currency conversion", "foreign exchange", "exchange rate"]
+    },
+    {
+      "id": "minerva-financial-aid", "title": "Minerva University Financial Aid", "category": "Official financial aid",
+      "action": "Open Minerva guidance",
+      "summary": "Check published requirements, instructions, and contacts.",
+      "caution": "Ask Minerva about specific local documents.",
+      "description": "Minerva's public undergraduate financial aid guidance describes the process, required materials, and contacts.",
+      "use": "Check published requirements and contact the Financial Aid team about local equivalents or translations.",
+      "limitations": "The public page does not name the local documents in this library as accepted equivalents.",
+      "source_type": "Official Minerva source", "destination": "minerva-aid", "sources": ["minerva-aid"],
+      "aliases": ["application instructions", "official requirements", "supporting documents", "Financial Aid Coordinator"]
+    },
+    {
+      "id": "minerva-applicant-center", "title": "Minerva Financial Aid Center", "category": "Official financial aid",
+      "action": "Open Minerva portal",
+      "summary": "Find the university’s official applicant portal.",
+      "caution": "Requires the applicant’s own Minerva login.",
+      "description": "The university's applicant portal for its separate financial aid process.",
+      "use": "Applicants can open their official instructions through their own Minerva account.",
+      "limitations": "Minerva requires applicant credentials. Parents can read the public guidance without accessing the applicant's account.",
+      "source_type": "Official Minerva source", "destination": "minerva-center", "sources": ["minerva-center"],
+      "aliases": ["questionnaire", "application portal", "official application instructions"]
+    }
+  ]
+}

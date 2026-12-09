@@ -47,6 +47,9 @@
   private planning. See docs/WEB-DESIGN.md and Decision 057.
 - **UI redesign**: Public and parent Home share destination tiles. Help is
   global. The exact deadline catalog awaits verified round cutoffs.
+- **Financial Aid Resource Center**: Useful Tools opens a public reference
+  search in Flask. See docs/FINANCIAL-RESOURCE-CENTER.md for country coverage
+  and coordinator questions. Platform scope is recorded in PARITY.md.
 - **Scope**: Web only. Native templates untouched. No push or deployment.
 - **Privacy**: Milestones are fictional. Official application records,
   applicant credentials, financial details, and documents stay outside the

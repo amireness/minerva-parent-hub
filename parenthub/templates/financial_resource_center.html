@@ -1,0 +1,143 @@
+{% from 'icons.html' import icon %}
+{% from 'resource_quick_view.html' import details, external_link %}
+{% set resource_icons = {'documents': 'aid', 'terms': 'guide', 'external': 'external',
+                         'Document translation': 'translation', 'Currency reference': 'exchange',
+                         'Official financial aid': 'guide'} %}
+
+{% macro resource_url(id=none, anchor=none) %}
+{{- aid_link('tools', q=center.query or none, country=center.country or none,
+             category=center.category or none, entry=id, _anchor=anchor) -}}
+{% endmacro %}
+
+{% macro shortcut(url, symbol, title, description, resource=none) %}
+<a class="resource-shortcut" href="{{ url }}"{% if resource %} data-resource="{{ resource }}"{% endif %}>
+  <span class="resource-icon">{{ icon(symbol) }}</span>
+  <span><strong>{{ title }}</strong><span class="caption">{{ description }}</span></span>
+  {{ icon('arrow', 'tile-arrow') }}
+</a>
+{% endmacro %}
+
+{% macro minerva_requirements(context, sources) %}
+{% if context %}
+<section class="panel resource-official" aria-labelledby="minerva-requirements">
+  <h2 class="section-header" id="minerva-requirements">Published Minerva requirements</h2>
+  <p>{{ context.description }}</p>
+  <p>{{ external_link(sources[context.source], 'Read official Minerva guidance') }}</p>
+</section>
+{% endif %}
+{% endmacro %}
+
+{% set filtered = center.query or center.country or center.category %}
+<div class="financial-resource-center">
+  <header class="resource-center-intro">
+    <h1 class="view-heading">Financial Aid Resource Center</h1>
+    <p>Look up financial documents and terms, or find a resource that can help.</p>
+    <form class="resource-search" action="{{ url_for('main.financial_aid', _anchor='resource-results') }}" method="get" role="search" aria-label="Financial aid resources">
+      <input type="hidden" name="view" value="tools">
+      {% if applicant %}<input type="hidden" name="applicant" value="{{ applicant.id }}">{% endif %}
+      {% if center.category %}<input type="hidden" name="category" value="{{ center.category }}">{% endif %}
+      <div>
+        <label for="resource-query">Search resources</label>
+        <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="Income certificate, allowance, translation" aria-describedby="resource-search-hint">
+      </div>
+      <div>
+        <label for="resource-country">Document country</label>
+        <select id="resource-country" name="country">
+          <option value="">All countries</option>
+          {% for key, name in center.countries.items() %}
+          <option value="{{ key }}"{% if center.country == key %} selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button type="submit">Search</button>
+      <p class="caption" id="resource-search-hint">Search with general terms only.</p>
+      {% if filtered %}
+      <a class="resource-clear" href="{{ aid_link('tools') }}">Clear search and filters</a>
+      {% endif %}
+    </form>
+  </header>
+
+  <nav class="section-nav resource-categories" aria-label="Resource categories">
+    <a href="{{ aid_link('tools', q=center.query or none, country=center.country or none) }}"{% if not center.category %} aria-current="page"{% endif %}>All resources</a>
+    {% for key, label in {'documents': 'Documents', 'terms': 'Terminology', 'external': 'External resources'}.items() %}
+    <a href="{{ aid_link('tools', q=center.query or none, country=center.country or none, category=key, _anchor='resource-results') }}"{% if center.category == key %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if not (filtered or center.selected) and center.featured %}
+  <section class="resource-frequent" aria-labelledby="frequent-heading">
+    <h2 class="section-header" id="frequent-heading">Common lookups</h2>
+    <ul class="resource-shortcuts" role="list">
+      {% for key, (group, entry) in center.featured.items() %}
+      <li>{{ shortcut(resource_url(key, 'resource-detail'), resource_icons.get(entry.category, resource_icons[group]), entry.title, entry.summary, key) }}</li>
+      {% endfor %}
+      <li>{{ shortcut(aid_link('translations'), 'translation', 'Read a Kazakhstan payslip', 'Match Russian labels with their English meaning.') }}</li>
+    </ul>
+  </section>
+  {% endif %}
+
+  <section id="resource-results" aria-label="Resource results" tabindex="-1">
+    {% if center.selected %}
+    {% set group, entry = center.selected %}
+    <section id="resource-detail" class="panel resource-detail-page">
+      <a href="{{ resource_url(anchor='resource-' ~ entry.id) }}">Back to results</a>
+      <h2 class="section-header">{{ entry.title }}</h2>
+      {{ details(group, entry, center, resource_icons.get(entry.category, resource_icons[group])) }}
+    </section>
+    {% else %}
+    {% for key, entries in center.groups.items() %}
+    <section class="resource-group" aria-labelledby="resource-{{ key }}-heading">
+      <h2 class="section-header" id="resource-{{ key }}-heading">{{ center.categories[key] }}</h2>
+      {% if key == 'external' %}<p class="caption">Third-party services operate independently of Minerva.</p>{% endif %}
+      <div class="resource-center-cards">
+        {% for entry in entries %}
+        {% set symbol = resource_icons.get(entry.category, resource_icons[key]) %}
+        <a class="reference-card" id="resource-{{ entry.id }}" href="{{ resource_url(entry.id, 'resource-detail') }}" data-resource="{{ entry.id }}" aria-labelledby="resource-{{ entry.id }}-title" aria-describedby="resource-{{ entry.id }}-purpose">
+            <span class="resource-icon">{{ icon(symbol) }}</span>
+            <span class="reference-preview">
+              <span class="caption">{{ center.countries[entry.country] if key == 'documents' else entry.category or 'Terminology' }}</span>
+              <span class="reference-title{% if key == 'terms' %} reference-term{% endif %}" id="resource-{{ entry.id }}-title">{{ entry.title }}</span>
+              {% if key == 'documents' and entry.original_name %}<span class="caption reference-original" lang="{{ entry.language }}">{{ entry.original_name }}</span>{% endif %}
+              <span class="reference-purpose" id="resource-{{ entry.id }}-purpose">{{ entry.summary }}</span>
+              <span class="reference-affordance">{{ 'View definition' if key == 'terms' else 'View details' }} {{ icon('arrow', 'tile-arrow') }}</span>
+            </span>
+        </a>
+        <template id="resource-content-{{ entry.id }}" data-title="{{ entry.title }}">
+          {{ details(key, entry, center, symbol) }}
+        </template>
+        {% endfor %}
+      </div>
+    </section>
+    {% else %}
+    <div class="panel">
+      <p>No matching resources found. Try another term or browse the categories.</p>
+      {% if filtered %}<p><a href="{{ aid_link('tools') }}">Clear search and filters</a></p>{% endif %}
+    </div>
+    {% endfor %}
+    {% endif %}
+  </section>
+
+  {% if not center.selected %}
+  <dialog class="resource-quick-view" aria-labelledby="resource-quick-view-title">
+    <header class="quick-view-header">
+      <h2 class="section-header" id="resource-quick-view-title"></h2>
+      <button type="button" class="button-quiet quick-view-close" aria-label="Close Quick View" autofocus>{{ icon('close') }}</button>
+    </header>
+    <div class="quick-view-content"></div>
+  </dialog>
+  {% endif %}
+
+  {{ minerva_requirements(center.minerva_context, center.sources) }}
+  <p class="caption">General guidance only. Minerva determines documentation requirements and financial aid eligibility.</p>
+
+  <section class="resource-frequent" aria-labelledby="practice-heading">
+    <h2 class="section-header" id="practice-heading">Related examples and tools</h2>
+    <ul class="resource-shortcuts" role="list">
+      <li>{{ shortcut(aid_link('currency'), 'exchange', 'Practice currency conversion', 'Try a conversion with fictional rates.') }}</li>
+      <li>{{ shortcut(aid_link('translations'), 'translation', 'Translation examples', 'Read a fictional payslip line by line.') }}</li>
+      <li>{{ shortcut(aid_link('glossary'), 'guide', 'Original financial glossary', 'Browse definitions and examples.') }}</li>
+      <li>{{ shortcut(aid_link('documents'), 'aid', 'Financial document guidance', 'Review document categories and demo examples.') }}</li>
+    </ul>
+    <a class="aid-back" href="{{ aid_link('learn', topic='understand') }}">Back to Financial Aid guide</a>
+  </section>
+</div>

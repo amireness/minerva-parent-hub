@@ -29,6 +29,7 @@ remains open. Decision 056 governs this expansion beyond the static guide.
 | Create/edit/delete/complete reminders | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Personal dates only; tests/test_planning.py |
 | Save/edit/delete/resolve private questions | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Never sent automatically; isolation tested |
 | Search/filter source-linked resources | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | tests/test_content_database.py |
+| Browse and search the Financial Aid Resource Center | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Public Flask scope. See docs/WEB-DESIGN.md and docs/FINANCIAL-RESOURCE-CENTER.md |
 | Read official deadlines and aid guidance | Local Flask and preserved static links | Out of scope | Out of scope | Out of scope | Out of scope | Missing year warned; no invented date/status |
 
 Audit: all requested local web verbs above have routes and tests; Pages

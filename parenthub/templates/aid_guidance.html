@@ -32,38 +32,11 @@
       <p class="caption"><a href="https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/glossary/" target="_blank" rel="noopener noreferrer">CFPB financial glossary</a> &middot; Ask Minerva how to report a specific product or payment.</p>
     </div>
 {% elif view == 'translations' %}
-    <div id="translations">
-      <div class="split-layout translation-sample">
-        <section class="panel"><h3 class="section-header">Fictional original excerpt</h3>
-          <p lang="fr">Relevé de salaire &middot; avril 2026 &middot; EUR</p>
-          <p lang="fr">Salaire brut 2 000 &middot; Impôt retenu 200 &middot; Cotisation retraite 150</p>
-        </section>
-        <section class="panel"><h3 class="section-header">Illustrative English translation</h3>
-          <p>Income statement, page 1 &middot; April 2026 &middot; EUR</p>
-          <p>Gross pay 2,000 &middot; Income tax withheld 200 &middot; Retirement contribution 150</p>
-        </section>
-      </div>
-      <details>
-        <summary>How to prepare a translation</summary>
-      <ol class="guide-list">
-        <li>Keep the original intact. Work from a copy kept with your own records.</li>
-        <li>Write the original title, issuing organization, dates, and currency on a separate translation sheet.</li>
-        <li>Match line labels to the original page. Copy amounts as printed. Keep unfamiliar terms in the original language alongside a short explanation.</li>
-        <li>Ask Minerva whether you need the full document, a certified translator, or a different format.</li>
-      </ol>
-      </details>
-      <p><strong>Sample format</strong> &middot; Original title and issuer · reporting period and currency · page or line · original label · English explanation · amount as printed.</p>
-      <p>For example, keep <span lang="fr">cotisation retraite</span> beside “retirement contribution.” Ask how the plan should be described before assigning it a US category.</p>
-      <details>
-        <summary>Fictional bank statement excerpt</summary>
-        <p lang="fr">Relevé de compte &middot; avril 2026 &middot; EUR &middot; Solde de clôture 900</p>
-        <p>Account statement &middot; April 2026 &middot; EUR &middot; Closing balance 900</p>
-      </details>
-      <p class="caption">This sample illustrates organization. Confirm whether Minerva accepts self-translations and which documents or pages it needs.</p>
-    </div>
+    {% include 'aid_translation.html' %}
 {% elif view == 'currency' %}
     <div id="currency">
-      <p id="demo-rate-note">Illustrative rates authored for the Parent Hub demo on November 25, 2026. Use fictional amounts. Entries stay on this page.</p>
+      <p id="demo-rate-note">Illustrative rates authored for the Parent Hub demo on November 25, 2026. These fixed practice rates represent no market date. Use fictional amounts. Entries stay on this page.</p>
+      <p>For current or historical reference rates, see the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">European Central Bank's rate tables</a>. Estimates do not determine the amount to report on a financial aid form.</p>
       <noscript><p>Enable JavaScript to try the calculator. The example below remains available.</p></noscript>
       <div id="demo-converter" hidden>
         <div class="converter-fields">

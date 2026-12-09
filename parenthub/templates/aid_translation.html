@@ -1,0 +1,30 @@
+<div id="translations">
+  <div class="translation-intro">
+    <p class="caption">Kazakhstan · Russian · Fictional example</p>
+    <h2 class="section-header">Read a payslip line by line</h2>
+    <p>Compare the headings, reporting period, and amounts across each row.</p>
+  </div>
+  <table class="translation-example" aria-label="Fictional Russian payslip with paired English fields">
+    <thead>
+      <tr>
+        <th scope="col">Fictional original excerpt</th>
+        <th scope="col">Illustrative English translation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in examples.translation_sample %}
+      <tr>
+        <th scope="row"><span class="caption translation-field">{{ row.field }}</span><span lang="ru">{{ row.original }}</span></th>
+        <td><strong>{{ row.english }}</strong><span class="caption">{{ row.note }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="caption">The amounts and deductions are simplified for illustration. Layouts and wording vary by employer.</p>
+  <details class="translation-notes">
+    <summary>What to check on your own document</summary>
+    <p>Keep the original title, issuer, period, currency, and amounts together. When a financial term is ambiguous, keep the original wording alongside your explanation.</p>
+    <p>Ask Minerva Financial Aid which pages it needs and whether it requires a certified translation.</p>
+  </details>
+  <p class="caption"><a href="https://old.adilet.zan.kz/rus/docs/K1500000414" target="_blank" rel="noopener noreferrer">Kazakhstan Labor Code, Article 113 (Russian)</a> describes pay components, deductions, and the amount payable.</p>
+</div>

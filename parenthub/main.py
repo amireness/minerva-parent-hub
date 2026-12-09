@@ -10,6 +10,7 @@ from sqlalchemy.dialects.sqlite import insert
 from .aid_guidance import GUIDANCE, STEP_PREFIX
 from .deadline_events import ADMISSIONS_URL, calendar_bytes, homepage_deadline, upcoming_events
 from .extensions import db
+from .financial_resources import resource_center
 from .forms import AgeForm, AidDocumentForm, InvitationForm
 from .models import (
     AidDocument, ChecklistItem, OfficialDeadline, ParentInvitation, ParentQuestion, Reminder,
@@ -150,10 +151,21 @@ def render_financial_aid(applicants, applicant, failed_category=None, form=None)
         if form is None and focused_category in AID_CATEGORIES:
             form = AidDocumentForm()
             form.sample.choices = [(sample, sample_filename(focused_category, sample)) for sample in (1, 2)]
+    center = None
+    if view == 'tools':
+        center = resource_center(
+            request.args.get('q', '')[:120].strip(),
+            request.args.get('country', ''),
+            request.args.get('category', ''),
+            entry_id=request.args.get('entry', ''),
+        )
+        if request.args.get('entry') and not center['selected']:
+            abort(404)
     return render_template('aid.html', title='Financial Aid', examples=AID_EXAMPLES,
                            applicants=applicants, applicant=applicant, form=form, saved=saved,
                            focused_category=focused_category, sample_filename=sample_filename,
-                           guidance=GUIDANCE, view=view, aid_link=aid_link, topic_index=topic_index)
+                           guidance=GUIDANCE, view=view, aid_link=aid_link, topic_index=topic_index,
+                           center=center)
 
 
 @bp.get('/aid-preparation')

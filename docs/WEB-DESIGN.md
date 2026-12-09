@@ -71,8 +71,18 @@ per topic. Put official requirements beside the Forms topic and give
 families direct access to Useful Tools in the same topic workspace. Legacy preparation links lead
 to the closest surviving topic or tool. Private checklist records remain
 stored, and Planning keeps its separate checklist.
-Distinguish public requirements from fictional learning examples. Currency
-inputs and student visibility previews stay in the browser.
+Useful Tools opens the public [Financial Aid Resource Center](FINANCIAL-RESOURCE-CENTER.md).
+Use one labeled GET search for the three reference collections, with an
+optional country filter for document records. Show the original-language
+title and dated official evidence alongside each country entry. Keep
+Minerva's published requirements and questions for its Financial Aid team
+visibly separate. Existing resource URLs stay available. Currency practice
+is secondary and its fictional inputs stay in the browser.
+Use compact resource cards with a short purpose and one native modal Quick
+View for explanations, sources, and external links. Keep the result grid
+stationary and restore focus to the card on dismissal. Without JavaScript,
+serve the same details at the card's URL. Line up the Russian and
+English fields in the fictional Kazakhstan payslip example.
 
 ## States and privacy
 

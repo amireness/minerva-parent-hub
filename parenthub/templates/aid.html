@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% set titles = {'learn': 'Financial Aid', 'tools': 'Useful Tools',
+{% set titles = {'learn': 'Financial Aid', 'tools': 'Financial Aid Resource Center',
   'documents': 'Financial document guidance', 'process': 'Where each application goes',
   'glossary': 'Financial aid glossary', 'translations': 'Translation examples', 'currency': 'Practice currency conversion'} %}
 {% set title = titles[view] %}
@@ -27,15 +27,7 @@
       {% if view == 'learn' %}
         {% include 'aid_learning.html' %}
       {% else %}
-      <section class="panel aid-focus aid-learning" aria-labelledby="aid-tools-title">
-        <h1 class="view-heading" id="aid-tools-title">Useful Tools</h1>
-        <nav class="aid-tool-list" aria-label="Useful Tools">
-          <a class="aid-resource" href="{{ aid_link('glossary') }}"><strong>Financial glossary</strong><span>Look up unfamiliar financial terms.</span></a>
-          <a class="aid-resource" href="{{ aid_link('translations') }}"><strong>Translation examples</strong><span>See sample English explanations alongside the originals.</span></a>
-          <a class="aid-resource" href="{{ aid_link('currency') }}"><strong>Currency calculator</strong><span>Practice converting fictional amounts.</span></a>
-          <a class="aid-resource" href="{{ aid_link('documents') }}"><strong>Financial document guidance</strong><span>Review document requirements and explore demo examples.</span></a>
-        </nav>
-      </section>
+        {% include 'financial_resource_center.html' %}
       {% endif %}
     </div>
   </div>
@@ -44,7 +36,7 @@
   {% include 'aid_documents.html' %}
 {% else %}
 <div class="aid-flow">
-  <section class="guide-section aid-focus" aria-label="{{ title }}">
+  <section class="guide-section aid-focus{% if view in ('glossary', 'translations', 'currency') %} aid-reference-page{% endif %}" aria-label="{{ title }}">
     {% include 'aid_guidance.html' %}
     {% if view == 'process' %}
     <p><a href="{{ aid_link('learn', topic='forms') }}">Official forms and deadlines</a></p>

@@ -1,4 +1,12 @@
 {
+  "translation_sample": [
+    {"field": "Document title", "original": "Расчётный листок", "english": "Payslip", "note": "Identifies the record as a breakdown of pay for a period."},
+    {"field": "Reporting period and currency", "original": "Период: апрель 2026 г. • Валюта: KZT", "english": "April 2026 • Kazakhstani tenge (KZT)", "note": "The figures cover one month and are stated in tenge."},
+    {"field": "Gross pay", "original": "Начислено: 300 000", "english": "Gross pay: KZT 300,000", "note": "Pay before the deductions shown below."},
+    {"field": "Tax withheld", "original": "Удержан индивидуальный подоходный налог (ИПН): 18 000", "english": "Individual income tax withheld: KZT 18,000", "note": "The tax deducted from this pay."},
+    {"field": "Pension contribution", "original": "Удержаны обязательные пенсионные взносы (ОПВ): 30 000", "english": "Mandatory pension contributions withheld: KZT 30,000", "note": "Money put toward a pension. Look for the direction of the payment on the record."},
+    {"field": "Take-home pay", "original": "К выплате: 252 000", "english": "Amount payable: KZT 252,000", "note": "Gross pay minus the two deductions shown in this fictional excerpt."}
+  ],
   "documents": [
     {
       "title": "Income and tax records",

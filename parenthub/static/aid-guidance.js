@@ -14,6 +14,70 @@ if (search) {
   });
 }
 
+const resourceLibrary = document.querySelector('.financial-resource-center');
+const quickView = resourceLibrary?.querySelector('.resource-quick-view');
+if (typeof quickView?.showModal === 'function') {
+  const main = quickView.closest('main');
+  const title = quickView.querySelector('#resource-quick-view-title');
+  const content = quickView.querySelector('.quick-view-content');
+  const close = quickView.querySelector('.quick-view-close');
+  let opener;
+  let scrollTop;
+  let backdropPress = false;
+
+  for (const card of resourceLibrary.querySelectorAll('a[data-resource]')) {
+    card.setAttribute('aria-haspopup', 'dialog');
+  }
+  resourceLibrary.addEventListener('click', event => {
+    const card = event.target.closest('a[data-resource]');
+    if (!card || event.defaultPrevented || event.button !== 0 ||
+        event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const preview = document.getElementById('resource-content-' + card.dataset.resource);
+    if (!preview) return;
+    event.preventDefault();
+    if (quickView.open) return;
+    opener = card;
+    scrollTop = main.scrollTop;
+    title.textContent = preview.dataset.title;
+    content.replaceChildren(preview.content.cloneNode(true));
+    quickView.showModal();
+    quickView.scrollTop = 0;
+    close.focus({ preventScroll: true });
+  });
+
+  function onBackdrop(event) {
+    if (event.target !== quickView) return false;
+    const bounds = quickView.getBoundingClientRect();
+    return event.clientX < bounds.left || event.clientX >= bounds.right ||
+           event.clientY < bounds.top || event.clientY >= bounds.bottom;
+  }
+  quickView.addEventListener('pointerdown', event => { backdropPress = onBackdrop(event); });
+  quickView.addEventListener('click', event => {
+    if (backdropPress && onBackdrop(event)) quickView.close();
+    backdropPress = false;
+  });
+  close.addEventListener('click', () => quickView.close());
+  quickView.addEventListener('close', () => {
+    if (quickView.open || !opener) return;
+    opener.focus({ preventScroll: true });
+    main.scrollTop = scrollTop;
+    opener = undefined;
+    backdropPress = false;
+  });
+  quickView.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const links = content.querySelectorAll('a[href]');
+    const last = links[links.length - 1] || close;
+    if (event.shiftKey && document.activeElement === close) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      close.focus();
+    }
+  });
+}
+
 const converter = document.querySelector('#demo-converter');
 if (converter) {
   converter.hidden = false;

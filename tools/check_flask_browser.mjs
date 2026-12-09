@@ -115,7 +115,10 @@ try {
         if (page === '/dashboard' && width === 375 && name !== 'invitation-required') {
           assert.ok(await evaluate(`document.querySelector('#next-action').getBoundingClientRect().bottom <= innerHeight`), 'Home action is visible at 375px');
         }
-        if (width === 375 || width === 1280) {
+        if (width === 375 || width === 1280 || ((name.startsWith('resource-center') || name === 'public-aid-translations') && [320, 768].includes(width))) {
+          if (name.startsWith('resource-center-')) {
+            await evaluate(`document.querySelector('#resource-results').scrollIntoView({behavior: 'instant'})`);
+          }
           const png = await cdp('Page.captureScreenshot', { format: 'png' });
           fs.writeFileSync(path.join(out, `${name}-${scheme}-${width}.png`), Buffer.from(png.data, 'base64'));
         }
@@ -125,7 +128,7 @@ try {
   for (const page of ['/', '/auth/login', '/auth/register']) await responsive(page);
   await navigate('/');
   const key = async (name, code, modifiers = 0) => {
-    const keyCode = name === 'Tab' ? 'Tab' : 'Enter';
+    const keyCode = name;
     await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: keyCode, windowsVirtualKeyCode: code, modifiers,
       ...(name === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: keyCode, windowsVirtualKeyCode: code, modifiers });
@@ -184,7 +187,7 @@ try {
       }
       await evaluate(`document.querySelector('#learn-${topic} .button').click()`);
     }
-    await waitFor(`document.querySelector('.aid-tool-list')`);
+    await waitFor(`document.querySelector('.financial-resource-center')`);
     const topicNavigator = width === 375 ? '.workspace-mobile' : '.workspace-sidebar';
     if (width === 375) {
       await evaluate(`document.querySelector('.workspace-mobile > summary').focus()`);
@@ -196,10 +199,154 @@ try {
     await key('Enter', 13);
     await waitFor(`document.querySelector('#learn-understand') && location.search.includes('topic=understand')`);
     await evaluate(`history.back()`);
-    await waitFor(`location.search.includes('view=tools') && document.querySelector('.aid-tool-list')`);
+    await waitFor(`location.search.includes('view=tools') && document.querySelector('.financial-resource-center')`);
     await evaluate(`history.forward()`);
     await waitFor(`location.search.includes('topic=understand') && document.querySelector('#learn-understand')`);
   }
+  const centerPath = '/financial-aid?view=tools';
+  await responsive(centerPath, 'resource-center');
+  await responsive(centerPath + '&q=income+certificate&country=kz', 'resource-center-kazakhstan');
+  await responsive(centerPath + '&q=pension+allowance', 'resource-center-allowance');
+  await responsive(centerPath + '&category=external', 'resource-center-external');
+  await responsive(centerPath + '&q=xyzunmatched', 'resource-center-empty');
+  await responsive('/financial-aid?view=translations', 'public-aid-translations');
+  const quickViewTitle = `document.querySelector('#resource-quick-view-title')?.textContent`;
+  const snapshot = () => evaluate(`[
+    location.href, document.querySelector('main').scrollTop,
+    document.querySelector('#resource-results').getBoundingClientRect().height
+  ]`);
+  const waitForQuickView = async title => {
+    await waitFor(`document.querySelector('.resource-quick-view:modal') &&
+      ${quickViewTitle} === ${JSON.stringify(title)} &&
+      getComputedStyle(document.querySelector('.resource-quick-view')).opacity === '1'`);
+    assert.equal(await evaluate(`document.querySelectorAll('dialog:modal').length`), 1);
+    assert.ok(await evaluate(`document.activeElement.matches('.quick-view-close')`));
+    assert.ok(await evaluate(`(() => {
+      const box = document.querySelector('.resource-quick-view').getBoundingClientRect();
+      return box.top > 0 && box.left > 0 && box.right < innerWidth && box.bottom < innerHeight;
+    })()`), 'Quick View fits inside the viewport');
+  };
+  const centerScreenshot = async (name, scheme, width) => {
+    const png = await cdp('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(out, `${name}-${scheme}-${width}.png`), Buffer.from(png.data, 'base64'));
+  };
+  const clickAt = async (x, y) => {
+    await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
+    await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
+  };
+  for (const scheme of ['light', 'dark']) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    for (const width of [320, 375, 768, 1280]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await navigate(centerPath + '&category=documents');
+      for (let i = 0; i < 24; i++) {
+        await key('Tab', 9);
+        if (await evaluate(`document.activeElement.id === 'resource-query'`)) break;
+      }
+      assert.ok(await evaluate(`document.activeElement.id === 'resource-query' && getComputedStyle(document.activeElement).outlineStyle !== 'none'`));
+      await cdp('Input.insertText', { text: 'income certificate' });
+      await key('Tab', 9);
+      assert.ok(await evaluate(`document.activeElement.id === 'resource-country'`));
+      await key('Home', 36);
+      await key('ArrowDown', 40);
+      assert.equal(await evaluate(`document.activeElement.value`), 'kz');
+      await key('Tab', 9);
+      assert.equal(await evaluate(`document.activeElement.textContent.trim()`), 'Search');
+      await key('Enter', 13);
+      await waitFor(`document.readyState === 'complete' && location.search.includes('country=kz') && location.hash === '#resource-results' && document.querySelector('#resource-kz-employment-certificate')`);
+      assert.ok(await evaluate(`document.querySelector('#resource-results').getBoundingClientRect().top < innerHeight`), 'Search reveals results without scrolling manually');
+      assert.ok(await evaluate(`!document.querySelector('#resource-br-income-withholding') && document.querySelector('#resource-kz-employment-certificate [lang="ru"]').textContent.includes('заработной платы')`));
+      await evaluate(`document.querySelector('#resource-kz-employment-certificate').focus()`);
+      const filteredGrid = await snapshot();
+      await key('Enter', 13);
+      await waitForQuickView('Employer certificate of employment and salary');
+      assert.deepEqual(await snapshot(), filteredGrid);
+      assert.ok(await evaluate(`document.querySelector('.quick-view-detail').innerText.includes('Confirm with Minerva Financial Aid') &&
+        document.querySelector('.quick-view-detail [lang="ru"]') && !document.querySelector('#resource-results details')`));
+      await centerScreenshot('quick-view-kazakhstan', scheme, width);
+      if (width === 320) {
+        const closeTop = await evaluate(`document.querySelector('.quick-view-close').getBoundingClientRect().top`);
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: 490, deltaX: 0, deltaY: 620 });
+        await waitFor(`document.querySelector('.resource-quick-view').scrollTop > 150`);
+        assert.equal(await evaluate(`document.querySelector('.quick-view-close').getBoundingClientRect().top`), closeTop);
+        assert.deepEqual(await snapshot(), filteredGrid);
+      }
+      await key('Escape', 27);
+      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-kz-employment-certificate'`);
+      assert.deepEqual(await snapshot(), filteredGrid);
+      assert.ok(await evaluate(`document.querySelector('#resource-query').value === 'income certificate' &&
+        document.querySelector('#resource-country').value === 'kz' &&
+        document.querySelector('.resource-categories [aria-current]').textContent === 'Documents'`));
+      await evaluate(`document.querySelector('.resource-clear').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.readyState === 'complete' && location.search === '?view=tools'`);
+      await evaluate(`document.querySelector('.resource-categories a[href*="category=external"]').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.readyState === 'complete' && document.querySelector('.resource-categories a[aria-current][href*="category=external"]')`);
+      assert.ok(await evaluate(`!document.querySelector('#resource-deepl').innerText.includes('Confidential') &&
+        !document.querySelector('#resource-deepl').querySelector('a, details')`));
+      const [x, y] = await evaluate(`(() => {
+        const box = document.querySelector('#resource-deepl .resource-icon').getBoundingClientRect();
+        return [box.x + box.width / 2, box.y + box.height / 2];
+      })()`);
+      const externalGrid = await snapshot();
+      await clickAt(x, y);
+      await waitForQuickView('DeepL document translation');
+      assert.deepEqual(await snapshot(), externalGrid);
+      assert.ok(await evaluate(`(() => {
+        document.querySelector('#resource-query').focus();
+        return document.activeElement.matches('.quick-view-close') &&
+          document.querySelector('.quick-view-content').innerText.includes('Keep real financial records out of online translators');
+      })()`), 'The modal makes the page inert');
+      await centerScreenshot('quick-view-deepl', scheme, width);
+      await key('Tab', 9, 8);
+      assert.ok(await evaluate(`document.activeElement.matches('.reference-sources li:last-child a')`));
+      await key('Tab', 9);
+      assert.ok(await evaluate(`document.activeElement.matches('.quick-view-close')`));
+      await key('Tab', 9);
+      assert.ok(await evaluate(`document.activeElement.matches('.quick-view-action a[href="https://www.deepl.com/en/translator/files"][target="_blank"]') &&
+        document.activeElement.relList.contains('noopener') && document.activeElement.relList.contains('noreferrer')`));
+      await clickAt(2, 2);
+      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-deepl'`);
+      assert.deepEqual(await snapshot(), externalGrid);
+      await key('Enter', 13);
+      await waitForQuickView('DeepL document translation');
+      await key('Enter', 13);
+      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-deepl'`);
+      await navigate(centerPath + '&q=xyzunmatched');
+      assert.ok(await evaluate(`document.querySelector('#resource-results').textContent.includes('No matching resources found.')`));
+      await evaluate(`document.querySelector('#resource-results a').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.readyState === 'complete' && location.search === '?view=tools'`);
+      await evaluate(`document.querySelector('.resource-shortcut[data-resource="allowance"]').focus()`);
+      await key('Enter', 13);
+      await waitForQuickView('Allowance');
+      assert.ok(await evaluate(`document.querySelector('.quick-view-definition') &&
+        document.querySelectorAll('.quick-view-detail .plain-list li').length === 4`));
+      await centerScreenshot('quick-view-allowance', scheme, width);
+      if (width === 320) {
+        await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: 490, deltaX: 0, deltaY: 580 });
+        await waitFor(`document.querySelector('.resource-quick-view').scrollTop > 0`);
+      }
+      await key('Escape', 27);
+      await waitFor(`!document.querySelector('dialog').open && document.activeElement.matches('.resource-shortcut[data-resource="allowance"]')`);
+      await evaluate(`document.querySelector('.financial-resource-center a[href*="topic=understand"]').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.readyState === 'complete' && document.querySelector('#learn-understand')`);
+    }
+  }
+  await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+  await navigate(centerPath);
+  await evaluate(`document.querySelector('.resource-shortcut[data-resource="allowance"]').focus()`);
+  await key('Enter', 13);
+  await waitForQuickView('Allowance');
+  assert.ok(await evaluate(`(() => {
+    const dialog = document.querySelector('dialog');
+    return getComputedStyle(dialog).transitionDuration === '0s' &&
+      getComputedStyle(dialog, '::backdrop').transitionDuration === '0s';
+  })()`));
+  await key('Escape', 27);
+  await waitFor(`!document.querySelector('dialog').open`);
   await navigate('/auth/register');
   const password = randomBytes(18).toString('hex');
   await submit({ email: 'browser@example.com', password, confirm: password }, '/auth/login');
@@ -239,17 +386,18 @@ try {
   await waitFor(`document.querySelector('.workspace-mobile').open`);
   await evaluate(`document.querySelector('.workspace-mobile a[href*="view=tools"]').focus()`);
   await key('Enter', 13);
-  await waitFor(`document.querySelector('.aid-tool-list')`);
-  assert.equal(await evaluate(`document.querySelectorAll('.aid-tool-list a').length`), 4);
-  await evaluate(`document.querySelector('.aid-tool-list a[href*="view=glossary"]').focus()`);
+  await waitFor(`document.querySelector('.financial-resource-center')`);
+  assert.equal(await evaluate(`document.querySelectorAll('.resource-categories a').length`), 4);
+  await evaluate(`document.querySelector('.financial-resource-center a[href*="view=glossary"]').focus()`);
   await key('Enter', 13);
   await waitFor(`document.readyState === 'complete' && document.querySelector('#term-search-controls:not([hidden])')`);
   await evaluate(`(() => { const input = document.querySelector('#term-search'); input.value = 'current account'; input.dispatchEvent(new Event('input')); })()`);
   assert.equal(await evaluate(`document.querySelectorAll('.aid-term:not([hidden])').length`), 1);
   await evaluate(`document.querySelector('.aid-back').click()`);
-  await waitFor(`document.querySelector('.aid-tool-list')`);
+  await waitFor(`document.querySelector('.financial-resource-center')`);
   await navigate('/financial-aid?view=translations');
   assert.ok(await evaluate(`document.querySelector('#translations').innerText.includes('Illustrative English translation')`));
+  assert.equal(await evaluate(`document.querySelectorAll('.translation-example tbody tr').length`), 6);
   await navigate('/financial-aid?view=currency');
   await waitFor(`document.querySelector('#demo-converter:not([hidden])')`);
   await evaluate(`document.querySelector('#demo-amount').value = '90'; document.querySelector('#demo-convert').click()`);
@@ -356,7 +504,7 @@ try {
   await navigate('/student/preparation');
   assert.equal(await evaluate(`document.querySelectorAll('#student-visibility input:checked').length`), 0);
   await responsive('/student/preparation');
-  console.log(`PASS: browser registration, invitations, Admissions and aid learning journeys, Useful Tools, demo document sharing, keyboard and offline flows; ${pages.length + 24} page states × 2 themes × 10 widths. Screenshots: ${out}`);
+  console.log(`PASS: browser registration, invitations, Admissions and aid learning journeys, Resource Center search and keyboard flows, legacy tools and currency practice, demo document sharing, and offline flows. Screenshots: ${out}`);
 } finally {
   socket?.close();
   chrome?.kill();
