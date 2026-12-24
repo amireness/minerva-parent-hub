@@ -17,6 +17,7 @@ TITLE = 'My Financial Aid Records'
 
 
 def page(**context):
+    g.google_authorization_form = bool(context.get('connect'))
     return render_template('cabinet.html', title=TITLE, **context)
 
 
@@ -37,6 +38,7 @@ def store_for_request():
         if not grant or grant['until'] <= time.time():
             if grant:
                 g.cabinet_session.pop('drive', None)
+                g.cabinet_session['drive_expired'] = True
             return None
     return Store(google.Drive(grant['token']), g.account['sub'])
 
@@ -60,7 +62,8 @@ def drive_error(error):
     if error.status == 401:
         with sessions().lock:
             g.cabinet_session.pop('drive', None)
-        return page(error='Drive authorization expired. Reconnect to continue.', connect=True), 401
+            g.cabinet_session['drive_expired'] = True
+        return page(error='Drive authorization expired. Reconnect to continue.', connect=True, reconnect=True), 401
     message, status = {
         403: ('Google Drive refused the request. Check permissions and available Drive storage.', 403),
         404: ('A cabinet file is missing or unavailable in Google Drive.', 404),
@@ -77,7 +80,7 @@ def drive_error(error):
 def home():
     store = store_for_request()
     if not store:
-        return page(connect=True)
+        return page(connect=True, reconnect=g.cabinet_session.get('drive_expired', False))
     root = store.root()
     if not root:
         return page(initialize=True)
@@ -96,7 +99,9 @@ def home():
     previous = next((key for key, row in years if year and row['start'] < year['start']), None)
     return page(root=root, years=years, selected=selected, year=year, previous=previous, head=head,
                 documents=documents_for(data, selected), reports=reports_for(data, selected),
-                outcome=data['outcomes'].get(selected))
+                outcome=data['outcomes'].get(selected),
+                pending_trash={file_id: data['documents'][item]['title']
+                               for file_id, item in data.get('pending_trash', {}).items()})
 
 
 @bp.post('/initialize')
@@ -237,6 +242,8 @@ def document_changes(store, root, data, year, head, attempt, entry, current, ite
         if upload and existing:
             raise CabinetError('Choose an upload or an existing Drive file for each attachment.')
         if existing:
+            if existing in data.get('pending_trash', {}):
+                raise CabinetError('This file is waiting to be moved to Drive trash.', 409)
             store.attachment(existing)
             files[slot] = existing
         if upload:
@@ -350,13 +357,30 @@ def remove(year, kind, item, slot):
         entry = lookup(data, kind, year, item)
         if not entry or item == 'new' or (kind == 'documents' and slot not in entry['files']):
             abort(404)
-        action = 'Remove attachment' if kind == 'documents' else 'Delete saved entry'
+        action = 'Remove from this bundle' if kind == 'documents' else 'Delete saved entry'
         if request.method == 'GET':
+            can_trash = False
+            if kind == 'documents':
+                try:
+                    can_trash = eligible_for_trash(store, root, data, entry, entry['files'][slot])
+                except (CabinetError, google.GoogleError) as error:
+                    if error.status not in (403, 404, 422):
+                        raise
             return render_template('cabinet_confirm.html', title=action, year=year, head=head,
                                    message=('The source file stays in Google Drive.' if kind == 'documents'
-                                            else 'Earlier cabinet revisions remain in Google Drive.'))
+                                            else 'Earlier cabinet revisions remain in Google Drive.'),
+                                   can_trash=can_trash,
+                                   linked_years=len(entry['years']) if kind == 'documents' else 0)
         require_head(head)
         if kind == 'documents':
+            if request.form.get('operation') == 'trash':
+                file_id = entry['files'][slot]
+                if not eligible_for_trash(store, root, data, entry, file_id):
+                    raise CabinetError('Only an unshared upload used by this bundle alone can be moved to Drive trash.', 409)
+                del entry['files'][slot]
+                data.setdefault('pending_trash', {})[file_id] = item
+                store.save(root, head, data)
+                return finish_trash(store, root, file_id, year)
             del entry['files'][slot]
         elif kind == 'outcome':
             del data['outcomes'][year]
@@ -365,6 +389,40 @@ def remove(year, kind, item, slot):
         store.save(root, head, data)
     flash('Attachment removed.' if kind == 'documents' else 'Entry deleted from your current records.')
     return redirect(cabinet_url(year), code=303)
+
+
+def eligible_for_trash(store, root, data, entry, file_id):
+    references = sum(value == file_id for doc in data['documents'].values() for value in doc['files'].values())
+    return references == 1 and store.trash_candidate(root, data, entry, file_id)
+
+
+def finish_trash(store, root, file_id, year):
+    head, data = store.head(root)
+    pending = data.get('pending_trash', {})
+    entry = data['documents'].get(pending.get(file_id))
+    if not entry:
+        abort(404)
+    try:
+        if not store.trash_candidate(root, data, entry, file_id):
+            raise CabinetError('This upload is no longer eligible to move to Drive trash.', 409)
+        store.drive.trash(file_id)
+        del pending[file_id]
+        store.save(root, head, data)
+    except (CabinetError, google.GoogleError) as error:
+        if error.status == 401:
+            raise
+        return page(error='The attachment was removed from the bundle. The move to Drive trash could not be '
+                          'confirmed. Open My Records to retry or check the file in Drive.'), 409
+    flash('Attachment removed and moved to Google Drive trash.')
+    return redirect(cabinet_url(year), code=303)
+
+
+@bp.post('/trash/<file_id>')
+def retry_trash(file_id):
+    with current_app.extensions['cabinet_write_lock']:
+        store, root, head, _ = loaded()
+        require_head(head)
+        return finish_trash(store, root, file_id, None)
 
 
 @bp.get('/year/<year>/document/<item>')

@@ -102,10 +102,12 @@ def create_app(test_config=None):
             'no-referrer' if request.path == '/auth/google/callback' else 'same-origin'
         )
         picker = getattr(g, 'cabinet_picker', False)
+        oauth_form = getattr(g, 'google_authorization_form', False)
         response.headers['Content-Security-Policy'] = (
             "default-src 'self'; script-src 'self'" + (" https://apis.google.com" if picker else "") +
             "; style-src 'self'; img-src 'self' https://*.googleusercontent.com; "
-            "base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'" +
+            "base-uri 'self'; form-action 'self'" + (" https://accounts.google.com" if oauth_form else "") +
+            "; frame-ancestors 'none'; object-src 'none'" +
             ("; frame-src https://docs.google.com https://apis.google.com" if picker else "")
         )
         return response

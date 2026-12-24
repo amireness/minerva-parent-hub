@@ -3,7 +3,7 @@
 {% block page_heading %}
 <div class="page-heading">
   <h1 class="view-heading">{{ title }}</h1>
-  <p>Keep your documents, reporting notes, and financial aid history organized by academic year.</p>
+  <p>Fictional records only. Earlier versions of notes and attachment references remain in Drive.</p>
 </div>
 {% endblock %}
 {% block content %}
@@ -23,19 +23,37 @@
   {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
   {% if connect %}
   <section class="panel">
-    <h2 class="section-header">Connect Google Drive</h2>
-    <p>Parent Hub can temporarily read and update files it creates or that you select. Your files stay in your Drive when you disconnect.</p>
+    {% set drive_action = 'Reconnect Google Drive' if reconnect else 'Connect Google Drive' %}
+    <h2 class="section-header">{{ drive_action }}</h2>
+    {% if reconnect %}<p>Your Drive access expired. Reconnect with the same Google account to open your saved records.</p>{% endif %}
+    <p>Family Hub can temporarily read and update files it creates or that you select. Your files stay in your Drive when you disconnect.</p>
     <p>Use fictional files while this prototype is being tested.</p>
-    <form action="{{ url_for('auth.connect') }}" method="post">{{ csrf() }}<button type="submit">Connect Google Drive</button></form>
+    <form action="{{ url_for('auth.connect') }}" method="post" data-google-authorization>
+      {{ csrf() }}<button type="submit">{{ drive_action }}</button>
+      <p role="status" data-authorization-status hidden>Google is taking longer than expected. Check your connection and try again.</p>
+    </form>
     <p class="caption"><a href="https://myaccount.google.com/connections" target="_blank" rel="noopener noreferrer">Manage consent in your Google Account</a></p>
   </section>
   {% elif initialize %}
   <section class="panel">
     <h2 class="section-header">Create your cabinet</h2>
-    <p>Parent Hub will create a private folder in My Drive for your records and uploads.</p>
-    <form action="{{ url_for('cabinet.initialize') }}" method="post">{{ csrf() }}<button type="submit">Create Parent Hub folder</button></form>
+    <p>Family Hub will create a private folder in My Drive for your records and uploads.</p>
+    <form action="{{ url_for('cabinet.initialize') }}" method="post">{{ csrf() }}<button type="submit">Create records folder</button></form>
   </section>
   {% elif root %}
+  {% if pending_trash %}
+  <section class="panel" aria-label="Pending Drive trash requests">
+    <p>Some attachments were removed from your records and still need to be moved to Drive trash.</p>
+    {% for file_id, bundle_title in pending_trash.items() %}
+    <form method="post" action="{{ url_for('cabinet.retry_trash', file_id=file_id) }}" class="actions">
+      {{ csrf() }}
+      <input type="hidden" name="head" value="{{ head }}">
+      <span>{{ bundle_title }}</span>
+      <button type="submit" class="button-secondary">Retry move to trash</button>
+    </form>
+    {% endfor %}
+  </section>
+  {% endif %}
   <section class="panel cabinet-year" aria-label="Academic year">
     {% if years %}
     <form method="get" action="{{ cabinet_url() }}" class="actions">

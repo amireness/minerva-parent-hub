@@ -5,15 +5,17 @@
   {% if not configured %}
   <p>Google Sign-In is unavailable. The site administrator needs to configure Google OAuth. Public guides are still available.</p>
   {% elif error and not g.account %}
-  <a href="{{ url_for('auth.login') }}">Return to sign in</a>
+  <a class="button" href="{{ url_for('auth.login') }}">Try signing in again</a>
   {% elif not g.account %}
-  <p>Use your Google account to open your personal financial aid workspace.</p>
-  <form method="post" action="{{ url_for('auth.start') }}">
+  <p>Sign in to manage private financial aid records. You’ll connect your Google Drive in the next step.</p>
+  <form method="post" action="{{ url_for('auth.start') }}" data-google-authorization>
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <button type="submit">Sign in with Google</button>
+    <p role="status" data-authorization-status hidden>Google is taking longer than expected. Check your connection and try again.</p>
   </form>
   {% else %}
   <a href="{{ cabinet_url() }}">Return to your records</a>
   {% endif %}
+  {% if not g.account %}<p class="caption">The <a href="{{ url_for('main.guide') }}">Admissions</a> and <a href="{{ url_for('main.financial_aid') }}">Financial Aid</a> guides are open to everyone.</p>{% endif %}
 </section>
 {% endblock %}

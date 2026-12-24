@@ -117,6 +117,12 @@ class Drive:
         return decode(fetch('GET', API + '/' + file_id, headers=self.headers,
                             params={'alt': 'media'}, limit=1024 * 1024))
 
+    def trash(self, file_id):
+        result = decode(fetch('PATCH', API + '/' + file_id, headers=self.headers, json={'trashed': True},
+                              params={'fields': 'id,trashed'}))
+        if not isinstance(result, dict) or result.get('id') != file_id or result.get('trashed') is not True:
+            raise GoogleError()
+
     def create(self, metadata, media=None, content_type=None):
         if media is None:
             return decode(fetch('POST', API, headers=self.headers, json=metadata,

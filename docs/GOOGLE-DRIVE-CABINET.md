@@ -1,6 +1,9 @@
 # Google Drive cabinet
 
 The cabinet is a local, independent prototype for fictional test records.
+**Keep all real financial documents and notes out.** Earlier snapshots retain
+removed notes and attachment references. Moving an upload to Drive trash
+does not purge snapshots or permanently erase the file.
 Public admissions, financial aid, deadlines, and the Resource Center
 remain available without Google. Families record their own choices and
 outcomes. Only Minerva provides official requirements and decisions.
@@ -93,6 +96,9 @@ not locate records by filename. The root's private app properties
 manifest. Each subsequent JSON snapshot has `phSnapshot=1` and
 `phPrev=<previous Drive ID>`. The initial snapshot has `phSnapshot=1`
 and no predecessor. The active snapshot is the tip of this chain.
+The Family Hub rename leaves the legacy Drive folder name, schema version,
+file IDs, owner marker, and manifest discovery intact. Reconnect with the
+same Google account and OAuth project.
 
 Version 1 stores a complete cabinet projection in each snapshot.
 
@@ -103,6 +109,7 @@ Version 1 stores a complete cabinet projection in each snapshot.
 | `documents` | Map keyed by stable UUID hex with title, kind, country, language, period, issuer, notes, associated `years`, optional `folder` and `storage_year` for app uploads, and a `files` map from `original` or `translation` to Drive file ID |
 | `reports` | Map keyed by stable UUID hex with year, title, country, language, meaning, form, field, category, notes, clarification, source, date, related document IDs and ISO `updated` timestamp |
 | `outcomes` | Map keyed by academic-year UUID with year, status, date, title, funding, notes, related document IDs and ISO `updated` timestamp |
+| `pending_trash` | Optional map from Drive file ID to bundle ID while an explicitly confirmed move to trash is incomplete |
 
 Flask validates the owner marker, version, types, IDs, dates and internal
 references before displaying or updating data. An academic year's display
@@ -144,16 +151,20 @@ visible. Test revision recovery with fiction before expanding access.
 - The applicant's account is never involved. Families provide their own
   original, translation, interpretation, and outcome. The app opens
   attachments in Google Drive, where Google applies the file's permissions.
-- Removing an attachment or replacing one keeps its Drive file. For file
-  deletion, use the Drive interface, where the owner can review the file,
-  sharing, and trash. Saved references can stop working if a file is removed
-  or access changes.
+- Removing or replacing an attachment keeps its Drive file. A confirmed
+  move to trash requires an owned, unshared app upload in its original
+  cabinet bundle folder, Drive trash permission, and a single live
+  attachment reference across the cabinet. The app first saves the
+  removal and pending request in Drive, then moves the file to trash.
+  If Drive or the final snapshot write fails, My Records offers a retry.
+  A file externally moved, shared, or permanently erased while pending
+  may need manual review. Picker source files elsewhere stay in place.
 - Sign-out ends the local session. Disconnect drops the local Drive grant
   and asks Google to revoke it when the access token is available. Google
   can revoke grants for the same project. If a grant has expired or the
   revocation request fails, use [Google Account connections](https://myaccount.google.com/connections)
   to revoke consent. Both actions leave files and metadata in Drive.
-- Parent Hub handles sensitive file bytes during uploads and can access
+- Family Hub handles sensitive file bytes during uploads and can access
   authorized files and metadata while connected. Keep the cabinet and year
   folders private. Google sharing settings remain under the owner's control.
 
@@ -174,7 +185,14 @@ python -m flask --app parenthub run --host 127.0.0.1 --port 5000
 ```
 
 The browser harness runs a loopback mock provider and synthetic Drive. For
-live OAuth testing, set the Google variables locally first. Sign in using
+manual testing without Google, start the mock server with
+`.\.venv\Scripts\python.exe tests/browser_cabinet_server.py 5087`
+from PowerShell after setting `SECRET_KEY` and a disposable `DATABASE_URL`
+as described in the README. Open
+`http://127.0.0.1:5087/_mock/configure` to enable fictional sign-in.
+The mock server is for loopback only and is never used in Render.
+
+For live OAuth testing, set the Google variables locally first. Sign in using
 the designated test account, connect Drive, create an academic year, upload
 fictional documents, select an existing fictional file with Picker, and
 verify access after restarting Flask. Use a second test account to verify
@@ -191,6 +209,43 @@ exact HTTPS callback, and set `SESSION_COOKIE_SECURE=1`. Carry secrets in
 Render's environment. Do not put OAuth codes, tokens, request bodies, file
 metadata, or financial values into access logs, traces, or error telemetry.
 Keep the Google app in Testing and limit access to designated accounts.
+
+### Diagnosing sign-in
+
+1. In Google Auth Platform, check the Web application client and its exact
+   HTTPS redirect URI ending in `/auth/google/callback`. Match the full
+   origin and callback shown in Render configuration. Register the exact
+   origin for Picker if enabled. Verify Drive and Picker API settings.
+2. Confirm the audience and publishing status. In External Testing, add the
+   tester's exact Google account for Drive consent. Google's basic identity
+   scopes may sign in without that allowlist. Check Workspace administrator
+   restrictions and Internal-audience domain restrictions separately.
+3. Verify Render runs one worker/instance and the proxy supplies HTTPS to
+   Flask. Check that the browser starts and returns on the same application
+   hostname and accepts the Secure, HttpOnly, SameSite=Lax session cookie.
+4. Use a fresh browser profile and a previously authorized profile. Confirm
+   the login POST navigates in the same tab to Google. In browser Network
+   and Console, look for rejected requests, CSP navigation errors, redirect
+   mismatches, or cookie rejection. Record only status and sanitized error
+   categories. Keep URLs with query strings, cookie values, tokens and
+   browser exports out of tickets and logs.
+5. Cancel consent and try again. Test identity and Drive separately, with
+   an eligible tester and an unlisted account. Google can display an error
+   on its own page without returning to the app. Check that Drive access
+   renews through Reconnect and that the same folder reappears. This app
+   uses short-lived online tokens, so reconnection is expected even when
+   Google's Testing-mode refresh-token limits are irrelevant.
+
+### Retention and cleanup
+
+Do not delete individual snapshots from the active chain. Inventory the
+latest manifest and all referenced IDs before touching orphan candidates.
+For disposable fictional data, the owner can export the folder if needed,
+then remove the entire verified test cabinet in Drive. Review unreferenced
+uploads and Google Drive trash separately and preserve Picker source files.
+Before real use, design and validate compacted history, an explicit retention
+period, a user-approved purge procedure, and recovery after partial failure.
+No historical snapshot has been rewritten or cleaned up by this iteration.
 
 Before confidential use, exercise live OAuth, Picker, least-privilege grants,
 revocation, conditional Drive creates, conflict and corruption recovery,

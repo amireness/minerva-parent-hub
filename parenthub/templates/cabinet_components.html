@@ -15,7 +15,7 @@
     <div class="actions">
       <a href="{{ url_for('cabinet.open_file', year=year, item=item, slot=slot) }}" target="_blank" rel="noopener noreferrer">Open in Google Drive</a>
       <a href="{{ url_for('cabinet.open_file', year=year, item=item, slot=slot, download=1) }}" target="_blank" rel="noopener noreferrer">Download</a>
-      <a href="{{ url_for('cabinet.remove', year=year, kind='documents', item=item, slot=slot) }}" aria-label="Remove {{ label }}">Remove attachment</a>
+      <a href="{{ url_for('cabinet.remove', year=year, kind='documents', item=item, slot=slot) }}" aria-label="Remove {{ label }}">Remove or delete</a>
     </div>
     {% else %}
     <p class="caption">{{ 'Original not added' if slot == 'original' else 'Translation not added' }}</p>

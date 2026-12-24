@@ -1,5 +1,15 @@
 {% extends 'base.html' %}
 {% from 'cabinet_components.html' import csrf %}
+{% macro edit_field(key, label, entry, required=false) %}
+<div{% if key in ('notes', 'clarification') %} class="cabinet-full"{% endif %}>
+  <label for="field-{{ key }}">{{ label }}{% if not required %} (optional){% endif %}</label>
+  {% if key in ('notes', 'clarification') %}
+  <textarea id="field-{{ key }}" name="{{ key }}" maxlength="2000" rows="3">{{ entry.get(key, '') }}</textarea>
+  {% else %}
+  <input id="field-{{ key }}" name="{{ key }}" type="{{ 'date' if key == 'date' else 'text' }}" maxlength="2000" value="{{ entry.get(key, '') }}"{% if required %} required{% endif %}>
+  {% endif %}
+</div>
+{% endmacro %}
 {% block content %}
 <a href="{{ cabinet_url(year) }}">Back to your records</a>
 {% if kind == 'reports' %}<p>Previous reporting choices are for reference. Check current-year requirements before reusing information.</p>{% endif %}
@@ -16,29 +26,16 @@
   </div>
   {% endif %}
   <div class="cabinet-form-grid">
-    {% for key, label in fields.items() %}
+    {% for key, label in fields.items() if kind != 'documents' or key == 'title' %}
     {% set required = (key == 'title' and kind in ('documents', 'reports')) or (key == 'name' and year) %}
-    <div{% if key in ('notes', 'clarification') %} class="cabinet-full"{% endif %}>
-      <label for="field-{{ key }}">{{ label }}{% if not required %} (optional){% endif %}</label>
-      {% if key in ('notes', 'clarification') %}
-      <textarea id="field-{{ key }}" name="{{ key }}" maxlength="2000" rows="3">{{ entry.get(key, '') }}</textarea>
-      {% else %}
-      <input id="field-{{ key }}" name="{{ key }}" type="{{ 'date' if key == 'date' else 'text' }}" maxlength="2000" value="{{ entry.get(key, '') }}"{% if required %} required{% endif %}>
-      {% endif %}
-    </div>
+    {{ edit_field(key, label, entry, required) }}
     {% endfor %}
   </div>
   {% if kind == 'documents' %}
-  <fieldset>
-    <legend>Academic years</legend>
-    {% for key, row in years %}
-    <label class="checkbox-label"><input type="checkbox" name="years" value="{{ key }}"{% if key in entry.years %} checked{% endif %}{% if key == year %} disabled{% endif %}> {{ row.name }}</label>
-    {% if key == year %}<input type="hidden" name="years" value="{{ key }}">{% endif %}
-    {% endfor %}
-  </fieldset>
+  <input type="hidden" name="years" value="{{ year }}">
   <fieldset>
     <legend>Attachments</legend>
-    <p class="caption">PDF, PNG, or JPEG, up to 4 MB each. Selected Drive files stay in their original folders. Use fictional files.</p>
+    <p class="caption">PDF, PNG, or JPEG, up to 4 MB each. Selected Drive files keep their location and sharing settings. Use fictional files.</p>
     <div class="cabinet-form-grid">
       {% for slot, label in slots.items() %}
       <div>
@@ -57,6 +54,20 @@
       {% endfor %}
     </div>
   </fieldset>
+  <details class="aid-term"{% if error or entry.get('kind') or entry.get('country') or entry.get('language') or entry.get('period') or entry.get('issuer') or entry.get('notes') or entry.years|length > 1 %} open{% endif %}>
+    <summary>Document details and other academic years</summary>
+    <div class="cabinet-form-grid">
+      {% for key, label in fields.items() if key != 'title' %}{{ edit_field(key, label, entry) }}{% endfor %}
+    </div>
+    {% if years|length > 1 %}
+    <fieldset>
+      <legend>Also show in</legend>
+      {% for key, row in years if key != year %}
+      <label class="checkbox-label"><input type="checkbox" name="years" value="{{ key }}"{% if key in entry.years %} checked{% endif %}> {{ row.name }}</label>
+      {% endfor %}
+    </fieldset>
+    {% endif %}
+  </details>
   <div data-upload-progress hidden>
     <label for="upload-progress">Upload progress</label>
     <progress id="upload-progress" max="100"></progress>

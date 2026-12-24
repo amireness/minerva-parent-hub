@@ -20,6 +20,7 @@ class FakeDrive:
         self.counter = 0
         self.fail_name = None
         self.revoked = False
+        self.fail_trash = False
 
     def check(self):
         if self.revoked:
@@ -52,7 +53,7 @@ class FakeDrive:
         if key in self.files:
             raise google_api.GoogleError(409)
         self.files[key] = ({'ownedByMe': True, 'shared': False, 'trashed': False,
-                            'capabilities': {'canDownload': True}, **metadata}, media)
+                            'capabilities': {'canDownload': True, 'canTrash': True}, **metadata}, media)
         return {'id': key}
 
     def get(self, key, fields):
@@ -63,6 +64,12 @@ class FakeDrive:
 
     def read(self, key):
         return json.loads(self.files[key][1])
+
+    def trash(self, key):
+        self.check()
+        if self.fail_trash:
+            raise google_api.GoogleError(503)
+        self.files[key][0]['trashed'] = True
 
 
 @pytest.fixture
@@ -194,6 +201,41 @@ def test_invalid_oauth_callback(client, google, params):
     assert client.get('/records').location == '/auth/login'
 
 
+@pytest.mark.parametrize(('error', 'message'), [
+    ('access_denied', 'ask the prototype administrator'),
+    ('admin_policy_enforced', 'Google Workspace administrator'),
+    ('temporarily_unavailable', 'temporarily unavailable'),
+    ('fictional_unknown_error', 'could not authorize'),
+])
+def test_oauth_provider_error_is_actionable_and_consumes_state(client, google, error, message):
+    login = client.get('/auth/login')
+    assert "form-action 'self' https://accounts.google.com" in login.headers['Content-Security-Policy']
+    assert 'data-google-authorization' in login.text
+
+    def begin():
+        return client.post('/auth/google', data={'csrf_token': token(client, '/auth/login')})
+    start = begin()
+    assert begin().location == start.location
+    oauth_state = parse_qs(urlsplit(start.location).query)['state'][0]
+    callback = '/auth/google/callback?' + urlencode({
+        'state': oauth_state, 'error': error, 'error_description': 'private-provider-detail',
+    })
+    response = client.get(callback)
+    assert response.status_code == 400 and message in response.text
+    assert 'private-provider-detail' not in response.text
+    assert 'Try signing in again' in response.text
+    assert 'could not be verified' in client.get(callback).text
+
+
+def test_callback_transport_failure_recovers(client, google, monkeypatch):
+    def unavailable(*args):
+        raise google_api.GoogleError(503)
+    monkeypatch.setattr(google_api, 'exchange', unavailable)
+    response, _ = google[0](client)
+    assert response.status_code == 503
+    assert 'Check your connection and try again' in response.text
+
+
 def test_drive_requires_same_identity_and_scope(client, google):
     step, _ = google
     step(client)
@@ -213,6 +255,17 @@ def test_disconnection_and_expiry(app, client, google, cabinet):
     assert revoked == ['family-a']
     assert Store(drive, 'family-a').root()
     assert 'Google Drive not connected' in client.get('/records').text
+
+
+def test_expired_grant_reconnects_to_existing_records(app, client, google, cabinet):
+    drive, year = cabinet
+    with client.session_transaction() as browser:
+        entry = app.extensions['cabinet_sessions'].load(browser['cabinet_sid'])
+        entry['drive']['until'] = 0
+    assert 'Reconnect Google Drive' in client.get('/records').text
+    assert google[0](client, 'drive')[0].location == '/records'
+    assert 'AY 2026' in client.get(f'/records?year={year}').text
+    assert Store(drive, 'family-a').root()['name'] == 'Parent Hub'
 
 
 def test_missing_config_and_local_redirect_only(app, client):
@@ -259,6 +312,47 @@ def test_both_files_and_duplicate_names(client, cabinet):
     assert len({item['files']['original'] for item in docs}) == 2
     assert len({item['folder'] for item in docs}) == 2
     assert sum(row['name'] == 'Original.pdf' for row, _ in drive.files.values()) == 2
+
+
+def test_trash_retry_preserves_translation_and_does_not_leave_active_broken_link(client, cabinet):
+    drive, year = cabinet
+    base = f'/records/year/{year}'
+    assert save(client, base + '/documents/new', title='Income',
+                original=upload(), translation=upload()).status_code == 303
+    item, entry = next(iter(state(drive)['documents'].items()))
+    original = entry['files']['original']
+    remove = f'{base}/documents/{item}/remove/original'
+    assert 'Remove and move to Drive trash' in client.get(remove).text
+    drive.fail_trash = True
+    assert save(client, remove, operation='trash').status_code == 409
+    assert not drive.files[original][0]['trashed']
+    assert client.get(f'{base}/document/{item}/file/original').status_code == 404
+    latest = state(drive)
+    assert latest['documents'][item]['files'] == {'translation': entry['files']['translation']}
+    assert latest['pending_trash'] == {original: item}
+    drive.fail_trash = False
+    assert client.post('/records/trash/' + original, data={
+        'csrf_token': token(client, '/records'), 'head': Store(drive, 'family-a').head(Store(drive, 'family-a').root())[0],
+    }).status_code == 303
+    assert drive.files[original][0]['trashed']
+    assert not state(drive)['pending_trash']
+
+
+def test_trash_rejects_shared_references_and_picker_sources(client, cabinet):
+    drive, year = cabinet
+    base = f'/records/year/{year}/documents'
+    assert save(client, base + '/new', title='Original', original=upload()).status_code == 303
+    item, entry = next(iter(state(drive)['documents'].items()))
+    original = entry['files']['original']
+    assert save(client, base + '/new', title='Another', original_existing=original).status_code == 303
+    for bundle in state(drive)['documents']:
+        route = f'{base}/{bundle}/remove/original'
+        assert 'Remove and move to Drive trash' not in client.get(route).text
+        assert save(client, route, operation='trash').status_code == 409
+    other = next(key for key in state(drive)['documents'] if key != item)
+    assert save(client, f'{base}/{item}/remove/original').status_code == 303
+    assert save(client, f'{base}/{other}/remove/original', operation='trash').status_code == 409
+    assert not drive.files[original][0]['trashed']
 
 
 def test_existing_drive_file_is_access_checked_and_remains_in_place(app, client, cabinet):

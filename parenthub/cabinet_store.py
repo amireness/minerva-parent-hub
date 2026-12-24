@@ -69,6 +69,9 @@ def validate(data, owner):
             require(bool(year['name']))
         documents = data['documents']
         require(isinstance(documents, dict))
+        pending = data.get('pending_trash', {})
+        require(isinstance(pending, dict))
+        require(all(drive_id(file) and doc in documents for file, doc in pending.items()))
         for doc_id, doc in documents.items():
             require(record_id(doc_id))
             fields_valid(doc, DOCUMENT)
@@ -76,6 +79,7 @@ def validate(data, owner):
             require(set(doc['years']) <= years.keys() and len(set(doc['years'])) == len(doc['years']))
             require(isinstance(doc['files'], dict) and doc['files'].keys() <= SLOTS.keys())
             require(all(drive_id(value) for value in doc['files'].values()))
+            require(not pending.keys() & set(doc['files'].values()))
             if 'folder' in doc or 'storage_year' in doc:
                 require(drive_id(doc['folder']) and doc['storage_year'] in years)
         for collection in ('reports', 'outcomes'):
@@ -237,3 +241,16 @@ class Store:
                 or item.get('mimeType') not in FILE_TYPES.values()):
             raise CabinetError('This file is unavailable in your Google Drive.', 404)
         return item
+
+    def trash_candidate(self, root, data, entry, file_id):
+        if 'folder' not in entry:
+            return False
+        year_folder = data['years'][entry['storage_year']]['folder']
+        self.private_folder(year_folder, root['id'])
+        self.private_folder(entry['folder'], year_folder)
+        item = self.drive.get(file_id, LIST_FIELDS + ',capabilities(canTrash)')
+        digest = item.get('appProperties', {}).get('phDigest', '')
+        return (item.get('id') == file_id and item.get('ownedByMe') and not item.get('shared')
+                and item.get('parents') == [entry['folder']] and item.get('mimeType') in FILE_TYPES.values()
+                and re.fullmatch(r'[a-f0-9]{64}', digest) is not None
+                and (item.get('trashed') or item.get('capabilities', {}).get('canTrash')))

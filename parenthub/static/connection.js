@@ -11,6 +11,10 @@ document.addEventListener('submit', event => {
   if (event.defaultPrevented) return;
   const form = event.target;
   if (form.method.toLowerCase() !== 'post') return;
+  if (form.hasAttribute('aria-busy')) {
+    event.preventDefault();
+    return;
+  }
   if (!navigator.onLine) {
     event.preventDefault();
     updateConnection();
@@ -22,6 +26,18 @@ document.addEventListener('submit', event => {
     button.dataset.originalText = button.textContent;
     button.textContent = 'Working…';
     button.disabled = true;
+  }
+  const status = form.querySelector('[data-authorization-status]');
+  if (status) {
+    status.hidden = true;
+    clearTimeout(form.authorizationTimer);
+    form.authorizationTimer = setTimeout(() => {
+      if (!form.hasAttribute('aria-busy')) return;
+      status.hidden = false;
+      form.removeAttribute('aria-busy');
+      button.disabled = !navigator.onLine;
+      button.textContent = button.dataset.originalText;
+    }, 12000);
   }
 });
 window.addEventListener('online', updateConnection);

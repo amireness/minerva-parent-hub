@@ -85,7 +85,11 @@ def configured():
 def login():
     if g.account:
         return redirect(url_for('cabinet.home'))
-    return render_template('google_login.html', title='Sign in with Google', configured=configured())
+    ready = configured()
+    if ready and not g.cabinet_session:
+        sessions().rotate({}, FLOW_SECONDS)
+    g.google_authorization_form = ready
+    return render_template('google_login.html', title='Sign in with Google', configured=ready)
 
 
 @bp.get('/register')
@@ -97,6 +101,8 @@ def register(retired_code=None):
 
 @bp.post('/google')
 def start():
+    if g.account:
+        return redirect(url_for('cabinet.home'))
     return begin('identity')
 
 
@@ -112,11 +118,23 @@ def begin(purpose):
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
     flow = {'purpose': purpose, 'state': state, 'nonce': nonce, 'verifier': verifier,
             'until': time.time() + FLOW_SECONDS}
-    if purpose == 'identity':
-        sessions().rotate({'flow': flow}, FLOW_SECONDS)
-    else:
-        with sessions().lock:
-            g.cabinet_session['flow'] = flow
+    with sessions().lock:
+        entry = sessions().load(session.get('cabinet_sid'))
+        pending = (entry or {}).get('flow')
+        if pending and pending['purpose'] == purpose and pending['until'] > time.time():
+            flow = pending
+        elif purpose == 'identity':
+            if entry is None:
+                sessions().rotate({'flow': flow}, FLOW_SECONDS)
+            elif 'account' in entry:
+                return redirect(url_for('cabinet.home'))
+            else:
+                entry.update(flow=flow, until=flow['until'])
+        elif entry is g.cabinet_session and entry is not None:
+            entry['flow'] = flow
+        else:
+            return redirect(url_for('auth.login'))
+    state, nonce, verifier = (flow[key] for key in ('state', 'nonce', 'verifier'))
     config = current_app.config
     scope = google.IDENTITY_SCOPE if purpose == 'identity' else f'{google.IDENTITY_SCOPE} {google.DRIVE_SCOPE}'
     return redirect(google.AUTH_URL + '?' + urlencode({
@@ -139,8 +157,16 @@ def callback():
         ):
             return failure('This sign-in request expired or could not be verified.', 400)
         del entry['flow']
-    if request.args.get('error'):
-        return failure('Google authorization was canceled.', 400)
+    error = request.args.get('error')
+    if error:
+        message = {
+            'access_denied': ('Google access was declined or restricted. Try again. If Google says the app '
+                              'is in testing, ask the prototype administrator to add your Google account.'),
+            'org_internal': 'Google restricts this app to its organization. Use an eligible account or contact the administrator.',
+            'admin_policy_enforced': 'Your Google Workspace administrator restricts this app. Ask them about access.',
+            'temporarily_unavailable': 'Google is temporarily unavailable. Try again in a moment.',
+        }.get(error, 'Google could not authorize this request. Try again or contact the prototype administrator.')
+        return failure(message, 400)
     code = request.args.get('code', '')
     if not code or len(code) > 2048 or not configured():
         return failure('Google did not complete authorization.', 400)
@@ -158,7 +184,7 @@ def callback():
                 picture = ''
             account = {'sub': subject, 'name': (claims.get('name') or 'Google account')[:160], 'picture': picture}
             with sessions().lock:
-                if sessions().load(session.get('cabinet_sid')) is not entry:
+                if sessions().load(session.get('cabinet_sid')) is not entry or 'flow' in entry:
                     raise ValueError
                 sessions().rotate({'account': account}, SESSION_SECONDS)
                 session.permanent = True
@@ -180,7 +206,12 @@ def callback():
                 if 'flow' in entry:
                     raise ValueError
                 entry['drive'] = {'token': token, 'until': time.time() + expires - 30}
-    except (google.GoogleError, KeyError, TypeError, ValueError, AttributeError):
+                entry.pop('drive_expired', None)
+    except google.GoogleError as error:
+        if error.status >= 500:
+            return failure('Could not reach Google to finish authorization. Check your connection and try again.', 503)
+        return failure('Google authorization could not be verified. Try again.', 400)
+    except (KeyError, TypeError, ValueError, AttributeError):
         return failure('Google authorization could not be verified. Try again.', 400)
     return redirect(url_for('cabinet.home'))
 
@@ -210,7 +241,7 @@ def disconnect():
         try:
             google.revoke(grant['token'])
         except google.GoogleError:
-            flash('Drive access ended here. Remove Parent Hub in your Google Account connections to revoke consent.')
+            flash('Drive access ended here. Use Google Account connections to revoke the app’s consent.')
         else:
             flash('Google Drive disconnected. Your files remain in Drive.')
     return redirect(url_for('cabinet.home'))
