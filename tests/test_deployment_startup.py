@@ -21,10 +21,10 @@ def test_render_startup_serves_seeded_pages_without_cli(render_database):
     with app.test_client() as client:
         deadlines = client.get('/deadlines')
         assert deadlines.status_code == 200
-        assert 'January 5' in deadlines.text
+        assert deadlines.text.count('January 12') == 2
         assert 'Official application process and deadlines' in client.get('/resources').text
         assert 'What is financial aid?' in client.get('/financial-aid').text
-        assert 'Useful Tools' in client.get('/financial-aid?view=review', follow_redirects=True).text
+        assert 'Financial Aid Resource Center' in client.get('/financial-aid?view=review', follow_redirects=True).text
     with app.app_context():
         assert db.session.scalar(db.select(db.func.count()).select_from(ChecklistItem)) == 12
         assert inspect(db.engine).has_table('aid_document')

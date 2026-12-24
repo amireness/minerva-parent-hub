@@ -43,9 +43,9 @@
     "brand": {
       "primary": { "light": "#000000", "dark": "#f2f2f2" },
       "onPrimary": { "light": "#ffffff", "dark": "#000000" },
-      "background": { "light": "#f2f2f2", "dark": "#000000" },
-      "surface": { "light": "#ffffff", "dark": "#3c3732" },
-      "surfaceAlt": { "light": "#f0ebe6", "dark": "#5a5550" },
+      "background": { "light": "#f6f2ec", "dark": "#111110" },
+      "surface": { "light": "#fffdf8", "dark": "#222120" },
+      "surfaceAlt": { "light": "#ede7de", "dark": "#34312e" },
       "text": { "light": "#000000", "dark": "#ffffff" },
       "textMuted": { "light": "#5a5550", "dark": "#f0ebe6" },
       "border": { "light": "#d2cdc8", "dark": "#78736e" },
@@ -56,12 +56,12 @@
       "accent": { "light": "#f0b91e", "dark": "#f0b91e" },
       "accentHover": { "light": "#f0871e", "dark": "#f0871e" },
       "onAccent": { "light": "#000000", "dark": "#000000" },
-      "hero": { "light": "#000000", "dark": "#3c3732" },
+      "hero": { "light": "#1b1a19", "dark": "#1b1a19" },
       "onHero": { "light": "#ffffff", "dark": "#ffffff" }
     },
     "font": "\"Helvetica Neue\", Helvetica, Arial, sans-serif",
-    "controlRadius": "4px",
-    "cardRadius": "4px",
+    "controlRadius": "8px",
+    "cardRadius": "14px",
     "pageTitleSize": "clamp(2rem, 4vw, 3.25rem)",
     "sectionHeaderSize": "1.25rem"
   }

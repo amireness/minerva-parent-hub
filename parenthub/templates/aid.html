@@ -1,37 +1,48 @@
 {% extends 'base.html' %}
 {% set titles = {'learn': 'Financial Aid', 'tools': 'Financial Aid Resource Center',
   'documents': 'Financial document guidance', 'process': 'Where each application goes',
-  'glossary': 'Financial aid glossary', 'translations': 'Translation examples', 'currency': 'Practice currency conversion'} %}
+  'glossary': 'Financial aid glossary', 'translations': 'Translation examples', 'currency': 'Practice currency conversion', 'cost': 'Where does the money go?', 'arrival': 'Planning your arrival in San Francisco', 'decision': 'How do I review my aid decision?'} %}
 {% set title = titles[view] %}
 {% set workspace = view in ('learn', 'tools') %}
+{% set aid_index = view == 'learn' and not request.args.get('topic') %}
 {% block page_heading %}
 {% if not workspace %}
 <div class="page-heading aid-page-heading">
+  {% if view in ('cost', 'arrival', 'decision', 'process') %}
+  <a class="topic-return" href="{{ url_for('main.financial_aid') }}">Financial Aid topics</a>
+  {% else %}
   <a class="aid-back" href="{{ aid_link('tools') }}">Back to Useful Tools</a>
+  {% endif %}
   <h1 class="view-heading">{{ title }}</h1>
 </div>
 {% endif %}
 {% endblock %}
 {% block content %}
 {% if workspace %}
-<div class="preparation-workspace"{% if view == 'learn' and not request.args.get('topic') and request.args.get('view') in (none, 'overview') %} data-aid-entry{% endif %}>
-  {% from 'learning_topics.html' import topic_navigation %}
-  {% set topic_links = [] %}
-  {% for topic in guidance.topics %}{% set _ = topic_links.append(aid_link('learn', topic=topic.key)) %}{% endfor %}
-  {% set tools_index = guidance.topics|length %}
-  {{ topic_navigation(guidance.topics + [{'label': 'Useful Tools', 'icon': 'aid'}],
-                      tools_index if view == 'tools' else topic_index,
-                      topic_links + [aid_link('tools')], 'Financial aid') }}
-  <div class="workspace-task">
-    <div class="aid-flow">
-      {% if view == 'learn' %}
-        {% include 'aid_learning.html' %}
-      {% else %}
-        {% include 'financial_resource_center.html' %}
-      {% endif %}
-    </div>
+  {% from 'learning_topics.html' import question_index %}
+  {% if aid_index %}
+  <header class="guide-index-heading"><h1 class="view-heading">Financial Aid</h1></header>
+  {{ question_index([
+    ('What is financial aid?', aid_link('learn', topic='understand')),
+    ('Where does the money go?', aid_link('cost')),
+    ('What documents do I need?', aid_link('learn', topic='role', _anchor='document-checklist-title')),
+    ('What happens after I submit?', aid_link('learn', topic='forms', follow_up=1, _anchor='after-submission')),
+    ('How do CSS Profile and Minerva’s application differ?', aid_link('process')),
+    ('How do loans, work-study, and family contribution work?', aid_link('learn', topic='offer')),
+    ('How do I review my aid decision?', aid_link('decision')),
+    ('Financial Aid Resource Center', aid_link('tools'))
+  ], 'Financial Aid') }}
+  <div data-aid-entry></div>
+  {% elif view == 'learn' %}
+  <div class="focused-guide">
+    <a class="topic-return" href="{{ url_for('main.financial_aid') }}">Financial Aid topics</a>
+    {% include 'aid_learning.html' %}
   </div>
-</div>
+  {% else %}
+    {% include 'financial_resource_center.html' %}
+  {% endif %}
+{% elif view in ('cost', 'arrival', 'decision') %}
+  {% include 'aid_exploration.html' %}
 {% elif view == 'documents' %}
   {% include 'aid_documents.html' %}
 {% else %}
@@ -40,9 +51,11 @@
     {% include 'aid_guidance.html' %}
     {% if view == 'process' %}
     <p><a href="{{ aid_link('learn', topic='forms') }}">Official forms and deadlines</a></p>
+    <p><a href="{{ url_for('main.financial_aid') }}">All financial aid questions</a></p>
     {% endif %}
   </section>
 </div>
 {% endif %}
 <script src="{{ url_for('static', filename='aid-guidance.js') }}" defer></script>
+<script src="{{ url_for('static', filename='aid-exploration.js') }}" defer></script>
 {% endblock %}

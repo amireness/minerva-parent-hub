@@ -1,10 +1,17 @@
 {% if view == 'process' %}
 <div id="official-aid">
-      <ul class="plain-list">
-        <li><a href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener noreferrer">Undergraduate admissions</a> covers the separate admissions application.</li>
-        <li><a href="https://cssprofile.collegeboard.org/" target="_blank" rel="noopener noreferrer">College Board CSS Profile</a> is the first step in Minerva's published need-based aid process.</li>
-        <li><a href="https://www.minerva.edu/undergraduate/financial-aid/" target="_blank" rel="noopener noreferrer">Minerva Financial Aid</a> lists the Financial Aid Questionnaire and supporting income and bank documents. Minerva says to apply for aid during your admissions cycle, before your decision.</li>
-      </ul>
+  <div class="cabinet-grid">
+    <section>
+      <h2 class="section-header"><a href="https://cssprofile.collegeboard.org/">College Board CSS Profile</a></h2>
+      <p>Start here. Report your household finances in your home currency. Keep your CBFinAid ID for the Minerva questionnaire.</p>
+    </section>
+    <section>
+      <h2 class="section-header"><a href="https://www.minerva.edu/financial-aid-center/">Minerva Financial Aid Center</a></h2>
+      <p>Complete Minerva’s Financial Aid Questionnaire and upload requested income records, bank statements, and translations. Select the currency used in your records and regular transactions.</p>
+    </section>
+  </div>
+  <p>Minerva uses both forms to assess aid. Income and expenses can come up in both. Check that amounts and reporting periods agree where the questions ask for the same information.</p>
+  <p>Minerva uses OANDA rates and does not accept alternate rate comparisons for adjustments. If information differs or needs correction, <a href="mailto:newstudentaid@minerva.edu">ask Minerva Financial Aid</a> which form to update and how.</p>
 </div>
 {% else %}
 {% if view == 'glossary' %}
@@ -35,7 +42,7 @@
     {% include 'aid_translation.html' %}
 {% elif view == 'currency' %}
     <div id="currency">
-      <p id="demo-rate-note">Illustrative rates authored for the Parent Hub demo on November 25, 2026. These fixed practice rates represent no market date. Use fictional amounts. Entries stay on this page.</p>
+      <p id="demo-rate-note">Illustrative rates authored for the Family Hub demo on November 25, 2026. These fixed practice rates represent no market date. Use fictional amounts. Entries stay on this page.</p>
       <p>For current or historical reference rates, see the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">European Central Bank's rate tables</a>. Estimates do not determine the amount to report on a financial aid form.</p>
       <noscript><p>Enable JavaScript to try the calculator. The example below remains available.</p></noscript>
       <div id="demo-converter" hidden>
@@ -48,7 +55,7 @@
         <p id="demo-result" role="status"></p>
       </div>
       <p>Currency conversion changes units. Eligibility and award amounts follow Minerva's process. The <a href="https://cssprofile.collegeboard.org/help-center/do-i-complete-css-profile-my-home-countrys-currency" target="_blank" rel="noopener noreferrer">College Board says to report your home currency in the CSS Profile</a>. Ask Minerva about its separate forms.</p>
-      <p>Keep amounts as printed on the original document separate from any conversions.</p>
+      <p>Minerva uses OANDA rates and does not accept alternate rate comparisons for adjustments. Use the converter for general practice only. Follow the currency instructions in each application.</p>
       <p><strong>Example payslip</strong> &middot; 2,000 EUR gross − 200 EUR tax − 150 EUR retirement contribution = 1,650 EUR net, assuming these are the only deductions. The original example lists the three lines separately.</p>
     </div>
 {% endif %}

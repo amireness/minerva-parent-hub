@@ -1,0 +1,12 @@
+<div id="family-tour" class="tour-popover" popover="manual" role="dialog" aria-labelledby="tour-title">
+  <h2 id="tour-title" class="section-header" tabindex="-1"></h2>
+  <p data-tour-copy></p>
+  <a data-tour-link hidden>Continue</a>
+  <div class="actions">
+    <button type="button" class="button-quiet" data-tour-skip>Skip</button>
+    <button type="button" class="button-secondary" data-tour-back>Previous</button>
+    <button type="button" class="button-quiet" data-tour-restart>Restart</button>
+    <button type="button" data-tour-next hidden>Finish</button>
+  </div>
+</div>
+<script src="{{ url_for('static', filename='context-help.js') }}" defer></script>

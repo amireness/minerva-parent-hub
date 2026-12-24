@@ -82,110 +82,516 @@
   ],
   "terms": [
     {
-      "id": "allowance", "title": "Allowance",
-      "summary": "Tell apart benefits, supplements, and employment allowances.",
+      "id": "allowance",
+      "title": "Allowance",
+      "summary": "A payment or benefit for a particular purpose.",
       "description": "The word allowance can describe several kinds of payments. Its meaning depends on the country, the program or employer, and the reason for the payment.",
-      "examples": ["Government assistance for people who qualify under a support program.", "Child benefits paid to help with the costs of raising children.", "A pension supplement paid alongside an eligible benefit.", "An employment allowance for costs such as travel or meals."],
+      "examples": [
+        "Government assistance for people who qualify under a support program.",
+        "Child benefits paid to help with the costs of raising children.",
+        "A pension supplement paid alongside an eligible benefit.",
+        "An employment allowance for costs such as travel or meals."
+      ],
       "note": "Look for the issuing organization, purpose, original-language name, and source document. A direct translation may leave those clues out. Ask Minerva how to describe the specific payment.",
-      "aliases": ["government allowance", "pension allowance", "child allowance", "employment allowance", "benefit payment"],
-      "sources": ["social-assistance", "child-benefit", "pension-supplement", "employer-allowance"]
+      "aliases": [
+        "government allowance",
+        "pension allowance",
+        "child allowance",
+        "employment allowance",
+        "benefit payment"
+      ],
+      "sources": [
+        "social-assistance",
+        "child-benefit",
+        "pension-supplement",
+        "employer-allowance"
+      ]
     },
     {
-      "id": "gross-net-income", "title": "Gross income versus net income",
-      "summary": "Find the difference between pay before and after deductions.",
+      "id": "gross-net-income",
+      "title": "Gross income versus net income",
+      "summary": "Gross is before deductions. Net is after deductions.",
       "description": "On a payslip, gross pay is the amount before deductions. Net pay is what remains after deductions such as tax or retirement contributions.",
       "note": "On a business or tax record, net can refer to different deductions. Check the lines included and the period covered.",
-      "aliases": ["gross pay", "net pay", "take-home pay", "before taxes", "after deductions"], "sources": ["cfpb"]
+      "aliases": [
+        "gross pay",
+        "net pay",
+        "take-home pay",
+        "before taxes",
+        "after deductions"
+      ],
+      "sources": [
+        "cfpb"
+      ],
+      "example": "A paycheck can list gross pay of 1,000 and net pay of 850 after 150 in deductions."
     },
     {
-      "id": "salary-wages", "title": "Salary versus wages",
-      "summary": "Identify fixed pay and pay based on time worked.",
+      "id": "salary-wages",
+      "title": "Salary versus wages",
+      "summary": "Salary is fixed pay. Wages often depend on time worked.",
       "description": "Both are pay from employment. Salary commonly means a fixed amount for a pay period or year. Wages often depend on time worked, such as hours or days.",
       "note": "A form may use wages broadly for several kinds of employee pay. Read its definition and check the pay period.",
-      "aliases": ["hourly pay", "employment earnings", "salary"], "sources": ["cfpb", "irs-glossary"]
+      "aliases": [
+        "hourly pay",
+        "employment earnings",
+        "salary"
+      ],
+      "sources": [
+        "cfpb",
+        "irs-glossary"
+      ],
+      "example": "An employer might offer an annual salary or an hourly wage."
     },
     {
-      "id": "self-employment", "title": "Self-employment income",
-      "summary": "Distinguish business receipts from earnings after expenses.",
+      "id": "self-employment",
+      "title": "Self-employment income",
+      "summary": "Income from your own work or business.",
       "description": "Income earned through your own work or business, such as freelance services or selling goods. Business receipts can differ from earnings after expenses.",
-      "aliases": ["freelance", "business income", "contractor", "gig work"], "sources": ["irs", "irs-glossary"]
+      "aliases": [
+        "freelance",
+        "business income",
+        "contractor",
+        "gig work"
+      ],
+      "sources": [
+        "irs",
+        "irs-glossary"
+      ],
+      "example": "A freelancer records client payments and business expenses separately."
     },
     {
-      "id": "pension", "title": "Pension",
-      "summary": "Distinguish pension payments from contributions and supplements.",
+      "id": "pension",
+      "title": "Pension",
+      "summary": "Income paid under a pension plan, often in retirement.",
       "description": "A pension is income paid under a pension scheme, commonly in retirement. Depending on the country and scheme, the payer may be a public agency, employer plan, or pension provider.",
       "note": "Check whether the record shows a pension payment, a contribution to a plan, or a separate allowance or supplement.",
-      "aliases": ["pension allowance", "pension income", "retirement pension"], "sources": ["cfpb", "pension-supplement"]
+      "aliases": [
+        "pension allowance",
+        "pension income",
+        "retirement pension"
+      ],
+      "sources": [
+        "cfpb",
+        "pension-supplement"
+      ],
+      "example": "A pension statement may show a monthly retirement payment."
     },
     {
-      "id": "retirement-benefits", "title": "Retirement benefits",
-      "summary": "Recognize payments, withdrawals, and balances.",
+      "id": "retirement-benefits",
+      "title": "Retirement benefits",
+      "summary": "Payments or other support connected with retirement.",
       "description": "A broad label for benefits associated with retirement. The underlying record may show a pension payment, a withdrawal from a retirement plan, or a separate supplement.",
       "note": "Identify the scheme and whether the document shows a payment, a balance, or a contribution.",
-      "aliases": ["retirement payments", "pension supplement", "retirement distribution"], "sources": ["irs", "pension-supplement"]
+      "aliases": [
+        "retirement payments",
+        "pension supplement",
+        "retirement distribution"
+      ],
+      "sources": [
+        "irs",
+        "pension-supplement"
+      ],
+      "example": "A retirement statement may record a withdrawal from a plan."
     },
     {
-      "id": "child-benefit", "title": "Child benefit",
-      "summary": "Recognize payments that support people raising children.",
+      "id": "child-benefit",
+      "title": "Child benefit",
+      "summary": "A payment that helps people raising children.",
       "description": "A payment under a program that supports people raising or responsible for children. The issuing agency and program rules determine what the payment represents.",
       "note": "The United Kingdom's Child Benefit is one example. Similar words in another country can refer to a different program.",
-      "aliases": ["child allowance", "family benefit", "child support benefit"], "sources": ["child-benefit"]
+      "aliases": [
+        "child allowance",
+        "family benefit",
+        "child support benefit"
+      ],
+      "sources": [
+        "child-benefit"
+      ],
+      "example": "The United Kingdom has a program called Child Benefit."
     },
     {
-      "id": "social-assistance", "title": "Social assistance",
-      "summary": "Understand the purpose of public support programs.",
+      "id": "social-assistance",
+      "title": "Social assistance",
+      "summary": "Public support for people who need help meeting basic needs.",
       "description": "Public support programs can provide cash, goods, or services to people in need. Social assistance often refers to support that does not require prior contributions.",
       "note": "Program names, eligibility, and payment purposes vary. Use the issuing agency's description for the specific program.",
-      "aliases": ["government support", "public assistance", "government assistance", "cash transfer"], "sources": ["social-assistance"]
+      "aliases": [
+        "government support",
+        "public assistance",
+        "government assistance",
+        "cash transfer"
+      ],
+      "sources": [
+        "social-assistance"
+      ],
+      "example": "A program might give eligible households cash or food assistance."
     },
     {
-      "id": "taxable-income", "title": "Taxable income",
-      "summary": "See why taxable income can differ from take-home pay.",
+      "id": "taxable-income",
+      "title": "Taxable income",
+      "summary": "Income that is subject to tax.",
       "description": "Income subject to tax under the applicable rules. Your local tax authority determines which income, deductions, and exemptions count.",
       "note": "Taxable income, total receipts, and take-home pay can be different figures.",
-      "aliases": ["taxable earnings", "taxable pay", "tax base"], "sources": ["irs", "irs-glossary"]
+      "aliases": [
+        "taxable earnings",
+        "taxable pay",
+        "tax base"
+      ],
+      "sources": [
+        "irs",
+        "irs-glossary"
+      ],
+      "example": "A tax return may show total income and a separate taxable amount."
     },
     {
-      "id": "tax-return", "title": "Tax return",
-      "summary": "Recognize a filing to a tax authority.",
+      "id": "tax-return",
+      "title": "Tax return",
+      "summary": "A filing that reports financial information to a tax authority.",
       "description": "A filing that reports income and other relevant information to a tax authority for a specified tax period.",
       "note": "An employer's tax withholding certificate may help prepare a return. The return is a separate record and can cover additional sources of income.",
-      "aliases": ["income tax return", "tax declaration", "tax filing"], "sources": ["irs-glossary", "in-tax-rules"]
+      "aliases": [
+        "income tax return",
+        "tax declaration",
+        "tax filing"
+      ],
+      "sources": [
+        "irs-glossary",
+        "in-tax-rules"
+      ],
+      "example": "A return may show wages and other income for a tax year."
     },
     {
-      "id": "income-certificate", "title": "Income certificate",
-      "summary": "Identify records that confirm income.",
+      "id": "income-certificate",
+      "title": "Income certificate",
+      "summary": "A document that confirms how much someone earned.",
       "description": "A broad English label for documents that confirm income. A country's employer certificate may describe salary, while a payer's withholding statement also records tax held back.",
       "note": "Use the original title, issuer and dates to identify the record. See the country examples and confirm which evidence Minerva needs.",
-      "aliases": ["earnings certificate", "proof of income", "income statement", "salary certificate"], "sources": ["kz-labor", "br-annual"]
+      "aliases": [
+        "earnings certificate",
+        "proof of income",
+        "income statement",
+        "salary certificate"
+      ],
+      "sources": [
+        "kz-labor",
+        "br-annual"
+      ],
+      "example": "An employer may issue a certificate listing a worker's salary."
     },
     {
-      "id": "assets", "title": "Financial assets",
-      "summary": "Recognize holdings such as savings and investments.",
+      "id": "assets",
+      "title": "Financial assets",
+      "summary": "Money and holdings such as savings and investments.",
       "description": "Money or holdings with financial value, such as bank deposits and investments.",
       "note": "A statement may show the value at a particular date. Follow the relevant form's instructions about what to include and which date to use.",
-      "aliases": ["savings", "investments", "holdings"], "sources": ["cfpb"]
+      "aliases": [
+        "savings",
+        "investments",
+        "holdings"
+      ],
+      "sources": [
+        "cfpb"
+      ],
+      "example": "A savings account and shares are financial assets.",
+      "minerva": {
+        "text": "The Financial Assets section asks about additional financial accounts such as savings and investments.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "p. 10"
+      }
     },
     {
-      "id": "bank-statements", "title": "Bank statements",
-      "summary": "Find balances and transactions for a statement period.",
+      "id": "bank-statements",
+      "title": "Bank statements",
+      "summary": "Bank records of balances and transactions over a period.",
       "description": "Records issued by a bank for an account over a period. They can show deposits, withdrawals, and balances.",
       "note": "Look at the dates and account type on each statement. A closing balance is a snapshot at the end of its statement period.",
-      "aliases": ["account statement", "transaction history", "bank balance"], "sources": ["bank-statement", "minerva-aid"]
+      "aliases": [
+        "account statement",
+        "transaction history",
+        "bank balance"
+      ],
+      "sources": [
+        "bank-statement",
+        "minerva-aid"
+      ],
+      "example": "A monthly statement can show deposits, withdrawals, and the closing balance.",
+      "minerva": {
+        "text": "The handbook describes recent itemized monthly statements that show household cash flows. It asks families to highlight employment income and explain unusually large transactions.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "pp. 12-13"
+      }
     },
     {
-      "id": "currency-conversion", "title": "Currency conversion",
-      "summary": "Read an exchange rate, its direction, and its date.",
+      "id": "currency-conversion",
+      "title": "Currency conversion",
+      "summary": "Expressing an amount in another currency.",
       "description": "Expressing an amount in another currency using an exchange rate. The rate has a direction and a date.",
       "note": "Reference rates provide estimates and can differ from transaction rates. College Board says to use your home currency for the CSS Profile. Ask Minerva about its separate forms.",
-      "aliases": ["exchange rate", "forex", "conversion"], "sources": ["ecb-rates", "css-currency"]
+      "aliases": [
+        "exchange rate",
+        "forex",
+        "conversion"
+      ],
+      "sources": [
+        "ecb-rates",
+        "css-currency"
+      ],
+      "example": "A family may compare the same expense in local currency and U.S. dollars.",
+      "minerva": {
+        "text": "Minerva uses OANDA rates for its own assessment. Its handbook says it does not accept alternate rate sources for adjustments.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "p. 8"
+      }
     },
     {
-      "id": "annual-monthly", "title": "Annual versus monthly income",
-      "summary": "Check the period a pay figure covers.",
+      "id": "annual-monthly",
+      "title": "Annual versus monthly income",
+      "summary": "Annual covers a year. Monthly covers one month.",
       "description": "Annual income covers a year. Monthly income covers one month. A single month's pay may be different from other months if hours, bonuses, or employment change.",
       "note": "Check the start and end dates and compare figures for the same period.",
-      "aliases": ["yearly pay", "monthly pay", "reporting period", "annual salary"], "sources": ["br-annual", "irs-glossary"]
+      "aliases": [
+        "yearly pay",
+        "monthly pay",
+        "reporting period",
+        "annual salary"
+      ],
+      "sources": [
+        "br-annual",
+        "irs-glossary"
+      ],
+      "example": "A January payslip and a full-year statement cover different periods."
+    },
+    {
+      "id": "efc",
+      "title": "Expected Family Contribution (EFC)",
+      "summary": "What a school assesses a family can contribute.",
+      "description": "An assessment of how much an applicant and their family can contribute toward specified education costs.",
+      "example": "An offer may list a family contribution separately from a scholarship or loan.",
+      "aliases": [
+        "family contribution",
+        "EFC"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "Minerva assesses the family's capacity to contribute using information and supporting documents from the Financial Aid Center and CSS Profile. The assessment covers specified university charges and excludes incidental and personal costs.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "p. 5"
+      }
+    },
+    {
+      "id": "gross-income",
+      "title": "Gross income",
+      "summary": "Income before taxes and deductions.",
+      "description": "Gross income is measured before applicable deductions. On a payslip, it is usually pay before payroll deductions.",
+      "example": "An employer certificate may show gross and net pay separately.",
+      "aliases": [
+        "gross pay",
+        "pre-tax income",
+        "before taxes"
+      ],
+      "sources": [
+        "cfpb"
+      ]
+    },
+    {
+      "id": "net-income",
+      "title": "Net income",
+      "summary": "Income remaining after applicable deductions.",
+      "description": "On a payslip this is take-home pay. On a business record it can mean earnings after expenses. Check the document's labels.",
+      "example": "A payslip may subtract payroll taxes from gross pay to arrive at net pay.",
+      "aliases": [
+        "net pay",
+        "take-home pay",
+        "after deductions"
+      ],
+      "sources": [
+        "cfpb"
+      ]
+    },
+    {
+      "id": "general-assets",
+      "title": "Assets",
+      "summary": "Things you own that have economic value.",
+      "description": "Assets include financial holdings and items such as property. The form determines which to report.",
+      "example": "A savings balance and a home can both be assets.",
+      "aliases": [
+        "property",
+        "ownership"
+      ],
+      "sources": [
+        "cfpb"
+      ]
+    },
+    {
+      "id": "liabilities",
+      "title": "Liabilities",
+      "summary": "Money or obligations you owe.",
+      "description": "Liabilities can include outstanding loan balances and other financial obligations.",
+      "example": "The unpaid balance on a mortgage is a liability.",
+      "aliases": [
+        "debts",
+        "money owed"
+      ],
+      "sources": [
+        "cfpb"
+      ]
+    },
+    {
+      "id": "principal",
+      "title": "Principal",
+      "summary": "The amount borrowed, excluding interest.",
+      "description": "In a loan, principal is the amount borrowed. Outstanding principal is the portion that remains unpaid.",
+      "example": "If you borrow 1,000, the initial principal is 1,000.",
+      "aliases": [
+        "loan balance",
+        "amount borrowed"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "The finance guide distinguishes borrowed principal from interest and explains that borrowers must repay principal.",
+        "document": "MU Understanding your Minerva Finances, August 2026",
+        "pages": "p. 19"
+      }
+    },
+    {
+      "id": "interest",
+      "title": "Interest",
+      "summary": "The cost of borrowing money.",
+      "description": "Loan interest is commonly calculated using a rate on the outstanding principal. Timing and terms vary by agreement.",
+      "example": "An interest payment may leave the amount of principal owed unchanged.",
+      "aliases": [
+        "loan interest",
+        "interest rate"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "The financing guide describes interest separately from principal. Consult your loan agreement for applicable rates and repayment terms.",
+        "document": "Financing Your Education, August 2026",
+        "pages": "pp. 3, 8"
+      }
+    },
+    {
+      "id": "scholarship",
+      "title": "Scholarship",
+      "summary": "Education funding that generally does not need repayment.",
+      "description": "Scholarships may be awarded based on need, merit, or other criteria. Award terms vary.",
+      "example": "A scholarship can reduce the amount owed for university charges.",
+      "aliases": [
+        "scholarship grant",
+        "award"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "The finance guide says Minerva's scholarship portion does not need to be repaid. The handbook describes scholarship funds credited on term bills.",
+        "document": "MU Understanding your Minerva Finances, August 2026",
+        "pages": "p. 6"
+      }
+    },
+    {
+      "id": "grant",
+      "title": "Grant",
+      "summary": "Funding that usually does not need repayment.",
+      "description": "An education grant provides financial support and typically has eligibility or use conditions.",
+      "example": "A grant may cover part of the cost of attending a university.",
+      "aliases": [
+        "scholarship grant",
+        "grant aid"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "Minerva's finance guide uses scholarship and grant together for the portion of an aid package that does not need repayment.",
+        "document": "MU Understanding your Minerva Finances, August 2026",
+        "pages": "p. 6"
+      }
+    },
+    {
+      "id": "work-study",
+      "title": "Work-study",
+      "summary": "Money a student earns through eligible work.",
+      "description": "An award can give students access to paid work. Earnings depend on the work performed.",
+      "example": "A student can use wages from an eligible job for personal expenses.",
+      "aliases": [
+        "work study",
+        "student employment",
+        "earned wages"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "Minerva describes work-study as earnings from permitted roles. The money can help with personal expenses and is not a credit on the university bill.",
+        "document": "MU Understanding your Minerva Finances, August 2026",
+        "pages": "pp. 5, 7, 16"
+      }
+    },
+    {
+      "id": "tax-withholding",
+      "title": "Tax withholding",
+      "summary": "Tax taken out of a payment before you receive it.",
+      "description": "An employer or other payer may deduct tax and pay it to the tax authority on your behalf.",
+      "example": "A payslip can list the income tax withheld from gross pay.",
+      "aliases": [
+        "tax withheld",
+        "payroll tax",
+        "withholding certificate"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "The handbook asks for income documents that show annual income and applicable deductions or withholding.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "p. 12"
+      }
+    },
+    {
+      "id": "real-assets",
+      "title": "Real assets",
+      "summary": "Physical assets such as homes and land.",
+      "description": "Real assets have physical substance. The categories used on a financial form can be broader than everyday usage.",
+      "example": "A home or a parcel of land can be a real asset.",
+      "aliases": [
+        "real estate",
+        "family home",
+        "land"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "Minerva's Real Assets section includes the family home, other property or land, and business or farm ownership. The handbook asks families to report values for applicable assets.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "pp. 10, 13"
+      }
+    },
+    {
+      "id": "household-income",
+      "title": "Household income",
+      "summary": "Income received by members of a household.",
+      "description": "Income can include employment pay, business income, and other receipts. The form determines whose income and which sources to include.",
+      "example": "A household may have both employment pay and pension income.",
+      "aliases": [
+        "family income",
+        "annual household income"
+      ],
+      "sources": [
+        "minerva-aid"
+      ],
+      "minerva": {
+        "text": "Minerva's Family Income section asks about types and sources of income. The July handbook describes income verification for the two most recent years.",
+        "document": "MU Financial Aid Handbook, July 2026",
+        "pages": "pp. 9, 12"
+      }
     }
   ],
   "external": [

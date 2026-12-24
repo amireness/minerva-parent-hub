@@ -24,16 +24,16 @@ def test_guidance_sections_and_source_links(client):
         'documents': 'Separate Financial Aid guidance',
         'next': 'confirmation email',
     }
-    assert 'id="admissions-understand"' in client.get('/guide').text
-    for index, (topic, expected) in enumerate(topics.items()):
+    index = client.get('/guide').text
+    assert 'id="admissions-understand"' not in index
+    for topic, expected in topics.items():
+        assert f'href="/guide?topic={topic}"' in index
         response = client.get(f'/guide?topic={topic}')
         assert response.status_code == 200
         assert expected in response.text
-        assert f'href="/guide?topic={topic}" aria-current="step"' in response.text
+        assert 'href="/guide">Admissions topics' in response.text
         assert 'target="_blank" rel="noopener noreferrer"' in response.text
-        remaining = list(topics)[index + 1:]
-        if remaining:
-            assert f'href="/guide?topic={remaining[0]}">Next' in response.text
+        assert '>Next</a>' not in response.text
         assert 'name="completed"' not in response.text
     assert client.get('/guide?topic=unknown').status_code == 404
 

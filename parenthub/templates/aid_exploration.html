@@ -1,0 +1,61 @@
+{% from 'icons.html' import icon %}
+{% if view == 'cost' %}
+<section class="cost-explorer" data-choices aria-label="Estimated cost of attendance">
+  <p class="caption">Illustrative 2027–2028 cost of attendance before aid</p>
+  <div class="cost-layout">
+    <svg class="cost-donut" viewBox="0 0 200 200" role="img" aria-labelledby="donut-title donut-desc">
+      <title id="donut-title">$59,600 estimated cost of attendance</title>
+      <desc id="donut-desc">$54,000 billed by Minerva and $5,600 in student-managed expenses. Use the labeled buttons to explore both portions with a keyboard.</desc>
+      <path class="donut-bill" data-arc="bill" d="M145.65 31.88 A82 82 0 1 1 100 18"/>
+      <path class="donut-student" data-arc="student" d="M100 18 A82 82 0 0 1 145.65 31.88"/>
+      <text x="100" y="102" text-anchor="middle" class="donut-total">$59,600</text>
+      <text x="100" y="123" text-anchor="middle" class="donut-label">Total before aid</text>
+    </svg>
+    <div class="explorer-stack">
+      <div class="cost-legend" data-choice-buttons hidden>
+        <button class="choice-button" type="button" data-choice="bill" aria-controls="cost-bill"><strong>$54,000</strong><span>Billed by Minerva</span></button>
+        <button class="choice-button" type="button" data-choice="student" aria-controls="cost-student" data-tour-cost><strong>$5,600</strong><span>Managed by the student</span></button>
+      </div>
+      <div class="explorer-note" aria-live="polite">
+        <section id="cost-bill" data-answer="bill"><h2 class="section-header">University charges</h2><p>$54,000 covers tuition, residential services, and student services fees before aid.</p></section>
+        <section id="cost-student" data-answer="student"><h2 class="section-header">Student expenses</h2><p>The $5,600 is managed by the student and is not paid to Minerva. It includes $600 for setup and $5,000 for personal expenses. Work-study earnings can help with personal spending if awarded and earned.</p></section>
+      </div>
+    </div>
+  </div>
+</section>
+<nav class="topic-actions" aria-label="Related Financial Aid topics">
+  <a class="button" href="{{ aid_link('arrival') }}">Plan your arrival in San Francisco</a>
+  <a href="{{ aid_link('learn', topic='offer') }}">Explore the aid package</a>
+  <a href="https://www.minerva.edu/undergraduate/financial-aid/">Minerva’s cost estimates</a>
+</nav>
+{% elif view == 'arrival' %}
+{% set expenses = [
+  ('flight', 'Flights', 'Compare baggage, routes, dates, and fare flexibility. Airfare varies by origin and season.'),
+  ('document', 'Visa and immigration', 'About $740 in Minerva’s August 2026 first-year guide. Check your visa type and applicable fees.'),
+  ('health', 'Health insurance', '$700–$800 per semester in Minerva’s August 2026 first-year guide. Check your coverage and requirements.'),
+  ('bed', 'Bedding and room setup', 'Check what your room comes with before buying bedding or other household items.'),
+  ('phone', 'Phone or SIM', 'An illustrative planning range is $15–$70 per month. Compare coverage, data, and setup fees.'),
+  ('transit', 'Local transit', 'Check the routes you expect to use and compare occasional Muni fares with pass options.'),
+  ('basket', 'Groceries', 'Plan for food you buy yourself. Costs depend on how and where you shop.'),
+  ('aid', 'Move-in essentials', 'Budget for toiletries and basic supplies. Check what you can bring or share.'),
+  ('wallet', 'Emergency savings', 'Keep some money accessible for unexpected costs. Minerva’s August 2026 first-year guide suggests about $1,000.') ] %}
+<p class="arrival-notice">Illustrative examples only. Actual prices vary with destination, dates, travel route, housing and setup needs, coverage, and personal choices. Check which purchases already fit your $5,600 spending estimate before budgeting for them again.</p>
+<div class="arrival-grid">
+  {% for symbol, heading, copy in expenses %}
+  <details><summary>{{ icon(symbol) }}<span>{{ heading }}</span></summary><p>{{ copy }}</p></details>
+  {% endfor %}
+</div>
+<nav class="topic-actions" aria-label="Related budget guidance">
+  <a href="{{ aid_link('cost') }}">Back to the cost example</a>
+  <a href="https://www.minerva.edu/undergraduate/financial-aid/">Minerva’s first-year planning guidance</a>
+</nav>
+{% else %}
+<section class="guide-section focused-guide">
+  <p>Minerva releases financial aid decisions alongside admissions decisions. Read your own offer to see the amount billed, any scholarship or loan, and whether work-study is included.</p>
+  <p>Apply or reapply for financial aid each year. If your family’s circumstances change significantly, ask Minerva about reassessment and what records to provide.</p>
+  <nav class="topic-actions" aria-label="Related aid guidance">
+    <a href="{{ aid_link('learn', topic='offer') }}">Read an example aid package</a>
+    <a href="https://www.minerva.edu/undergraduate/financial-aid/">Official Minerva guidance</a>
+  </nav>
+</section>
+{% endif %}

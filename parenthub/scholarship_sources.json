@@ -1,0 +1,140 @@
+{
+  "For international students": [
+    {
+      "label": "IEFA",
+      "url": "https://www.iefa.org/"
+    },
+    {
+      "label": "InternationalScholarships.com",
+      "url": "https://www.internationalscholarships.com/"
+    },
+    {
+      "label": "Funding for US Study (Institute of International Education)",
+      "url": "https://fundingusstudy.org/"
+    },
+    {
+      "label": "InternationalStudent.com",
+      "url": "https://www.internationalstudent.com/scholarships/"
+    },
+    {
+      "label": "Scholars4Dev",
+      "url": "https://www.scholars4dev.com/"
+    },
+    {
+      "label": "WeMakeScholars",
+      "url": "https://www.wemakescholars.com/"
+    },
+    {
+      "label": "IDP Hotcourses Abroad",
+      "url": "https://www.hotcoursesabroad.com/"
+    },
+    {
+      "label": "ScholarshipsAds",
+      "url": "https://www.scholarshipsads.com/"
+    },
+    {
+      "label": "Scholarship Region",
+      "url": "https://www.scholarshipregion.com/"
+    },
+    {
+      "label": "Opportunity Desk",
+      "url": "https://opportunitydesk.org/"
+    },
+    {
+      "label": "Youth Opportunities",
+      "url": "https://www.youthop.com/"
+    },
+    {
+      "label": "Mladiinfo",
+      "url": "https://mladiinfo.eu/"
+    }
+  ],
+  "Guides to paying for US study": [
+    {
+      "label": "EducationUSA (US Department of State)",
+      "url": "https://educationusa.state.gov/"
+    },
+    {
+      "label": "NAFSA: Financial Aid for Undergraduate International Students",
+      "url": "https://www.nafsa.org/about/about-international-education/financial-aid-undergraduate-international-students"
+    },
+    {
+      "label": "eduPASS",
+      "url": "https://www.edupass.org/"
+    },
+    {
+      "label": "Study in the USA",
+      "url": "https://www.studyusa.com/en"
+    }
+  ],
+  "By region": [
+    {
+      "label": "Opportunities for Africans",
+      "url": "https://www.opportunitiesforafricans.com/"
+    },
+    {
+      "label": "After School Africa",
+      "url": "https://www.afterschoolafrica.com/"
+    },
+    {
+      "label": "Buddy4Study (India)",
+      "url": "https://www.buddy4study.com/"
+    },
+    {
+      "label": "Becas y Convocatorias (Latin America)",
+      "url": "https://becasyconvocatorias.org/"
+    },
+    {
+      "label": "ICETEX (Colombia)",
+      "url": "https://web.icetex.gov.co/portal"
+    },
+    {
+      "label": "Estudar Fora (Brazil)",
+      "url": "https://www.estudarfora.org.br/"
+    }
+  ],
+  "US search sites (most awards need US citizenship)": [
+    {
+      "label": "Fastweb",
+      "url": "https://www.fastweb.com/"
+    },
+    {
+      "label": "BigFuture Scholarship Search (College Board)",
+      "url": "https://bigfuture.collegeboard.org/scholarships"
+    },
+    {
+      "label": "Appily (formerly Cappex)",
+      "url": "https://www.appily.com/scholarships"
+    },
+    {
+      "label": "Scholarships360",
+      "url": "https://scholarships360.org/"
+    },
+    {
+      "label": "Peterson's",
+      "url": "https://www.petersons.com/scholarship-search.aspx"
+    },
+    {
+      "label": "CollegeXpress",
+      "url": "https://www.collegexpress.com/scholarships/"
+    },
+    {
+      "label": "Unigo",
+      "url": "https://www.unigo.com/scholarships"
+    },
+    {
+      "label": "Sallie",
+      "url": "https://www.sallie.com/scholarships"
+    }
+  ],
+  "In the US without citizenship": [
+    {
+      "label": "Immigrants Rising",
+      "url": "https://immigrantsrising.org/"
+    },
+    {
+      "label": "MALDEF Scholarship Resource Guide",
+      "url": "https://www.maldef.org/resources/scholarship-resource-guide-2026-2027/"
+    }
+  ]
+}

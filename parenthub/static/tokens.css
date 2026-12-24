@@ -3,9 +3,9 @@
   color-scheme: light;
   --color-primary: #000000;
   --color-on-primary: #ffffff;
-  --color-background: #f2f2f2;
-  --color-surface: #ffffff;
-  --color-surface-alt: #f0ebe6;
+  --color-background: #f6f2ec;
+  --color-surface: #fffdf8;
+  --color-surface-alt: #ede7de;
   --color-text: #000000;
   --color-text-muted: #5a5550;
   --color-border: #d2cdc8;
@@ -19,12 +19,12 @@
   --color-accent: #f0b91e;
   --color-accent-hover: #f0871e;
   --color-on-accent: #000000;
-  --color-hero: #000000;
+  --color-hero: #1b1a19;
   --color-on-hero: #ffffff;
   --font-body: "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-display: var(--font-body);
-  --radius-control: 4px;
-  --radius-card: 4px;
+  --radius-control: 8px;
+  --radius-card: 14px;
   --type-page-title-size: clamp(2rem, 4vw, 3.25rem);
   --type-section-header-size: 1.25rem;
 }
@@ -33,9 +33,9 @@
   color-scheme: dark;
   --color-primary: #f2f2f2;
   --color-on-primary: #000000;
-  --color-background: #000000;
-  --color-surface: #3c3732;
-  --color-surface-alt: #5a5550;
+  --color-background: #111110;
+  --color-surface: #222120;
+  --color-surface-alt: #34312e;
   --color-text: #ffffff;
   --color-text-muted: #f0ebe6;
   --color-border: #78736e;
@@ -49,7 +49,7 @@
   --color-accent: #f0b91e;
   --color-accent-hover: #f0871e;
   --color-on-accent: #000000;
-  --color-hero: #3c3732;
+  --color-hero: #1b1a19;
   --color-on-hero: #ffffff;
   }
 }
@@ -57,9 +57,9 @@ html[data-theme="dark"] {
   color-scheme: dark;
   --color-primary: #f2f2f2;
   --color-on-primary: #000000;
-  --color-background: #000000;
-  --color-surface: #3c3732;
-  --color-surface-alt: #5a5550;
+  --color-background: #111110;
+  --color-surface: #222120;
+  --color-surface-alt: #34312e;
   --color-text: #ffffff;
   --color-text-muted: #f0ebe6;
   --color-border: #78736e;
@@ -73,6 +73,6 @@ html[data-theme="dark"] {
   --color-accent: #f0b91e;
   --color-accent-hover: #f0871e;
   --color-on-accent: #000000;
-  --color-hero: #3c3732;
+  --color-hero: #1b1a19;
   --color-on-hero: #ffffff;
 }

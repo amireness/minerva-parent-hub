@@ -1,4 +1,4 @@
-# Parent Hub Flask web design
+# Family Hub Flask web design
 
 Scope: the owner-requested local Flask application (2026-11-11).
 The static Pages prototype remains unchanged. This applies the requested
@@ -18,10 +18,9 @@ on one card. Use the existing palette, typography, compact navigation,
 visible focus, and automatic light and dark themes. Stack cabinet cards and
 comparisons on narrow screens.
 
-Admissions and Financial Aid share the desktop Topics sidebar and native
-mobile selector. Admissions gives each question a public URL, with Back
-and Next between topics. It distinguishes applicant, school, and parent
-roles, and links to public Minerva sources on each topic.
+Admissions and Financial Aid start with visible question links. A focused
+answer has a link back to its topic index, and keeps its public URL and
+original guidance. The indexes show only the topic choices.
 
 ## Appearance and public references
 
@@ -33,12 +32,8 @@ calendar downloads require a verified year, time, and timezone. Keep
 published month and day information available independently of those
 verified events.
 
-Financial Aid opens directly on Understand. Its five learning topics
-use Next and Back, with short labels and a Goldenrod selected-row indicator
-in the desktop sidebar and native mobile disclosure. Keep one heading
-per topic. Put official requirements beside the Forms topic and give
-families direct access to Useful Tools in the same topic workspace. Legacy preparation links lead
-to the closest surviving topic or tool.
+Financial Aid opens on a question index. Keep one main heading per topic.
+Legacy preparation links lead to the closest surviving topic or tool.
 Useful Tools opens the public [Financial Aid Resource Center](FINANCIAL-RESOURCE-CENTER.md).
 Use one labeled GET search for the three reference collections, with an
 optional country filter for document records. Show the original-language
@@ -51,6 +46,30 @@ View for explanations, sources, and external links. Keep the result grid
 stationary and restore focus to the card on dismissal. Without JavaScript,
 serve the same details at the card's URL. Line up the Russian and
 English fields in the fictional Kazakhstan payslip example.
+
+Terminology uses compact native disclosure rows in its Resource Center
+category. Search the local entries before offering a separate external
+lookup. Label external definitions and cite their source and license.
+
+## Winter UX redesign
+
+Use charcoal for the main visual anchors, cream for supporting surfaces,
+and gold for focus and small highlights. Give Admissions, Financial Aid,
+and private records distinct entries on Home.
+
+Use a labeled, optional header tour with a native popover pointing to live
+controls. Advance by activating the highlighted control across public routes.
+The first visit and all guide content work without the tour. Keep the fictional
+cabinet example independent of authenticated records.
+
+Show the Minerva bill and student-managed spending as distinct groups.
+Use a proportional donut with keyboard-equivalent legend, a selectable bill
+breakdown with work-study beside it, and a separate arrival explorer. The
+Resource Center shows one category by default and supports all-category
+search. Keep Quick View and public document guidance.
+
+Distinguish unlinking a bundle attachment from moving an eligible upload
+to Drive trash. Confirm either action before submitting it.
 
 ## States and privacy
 

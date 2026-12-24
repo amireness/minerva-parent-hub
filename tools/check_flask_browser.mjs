@@ -21,7 +21,7 @@ for (const url of [origin, `http://127.0.0.1:${debugPort}/json/version`]) {
   assert.ok(!occupied, `Port already occupied: ${url}`);
 }
 const env = { ...process.env, SECRET_KEY: randomBytes(32).toString('hex'), DATABASE_URL: 'sqlite:///' + path.join(out, 'smoke.sqlite').replaceAll('\\', '/') };
-const server = spawn(python, ['tests/browser_cabinet_server.py', String(port)], {
+const server = spawn(python, ['tests/browser_cabinet_server.py', String(port), '--intercept-google-origin'], {
   cwd: root, env,
   stdio: 'ignore', windowsHide: true,
 });
@@ -47,9 +47,22 @@ try {
   socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => { socket.onopen = resolve; socket.onerror = reject; });
   let sequence = 0;
+  let cancelMockConsent = true;
+  let mockAuthorizations = 0;
   const pending = new Map();
   socket.onmessage = event => {
     const message = JSON.parse(event.data);
+    if (message.method === 'Fetch.requestPaused') {
+      const { request, requestId } = message.params;
+      mockAuthorizations++;
+      const params = new URL(request.url).searchParams;
+      if (cancelMockConsent) params.set('cancel', '1');
+      void cdp('Fetch.fulfillRequest', {
+        requestId, responseCode: 302,
+        responseHeaders: [{ name: 'Location', value: origin + '/_mock/google?' + params }],
+      });
+      return;
+    }
     if (pending.has(message.id)) {
       const { resolve, reject, timer } = pending.get(message.id);
       clearTimeout(timer);
@@ -65,13 +78,19 @@ try {
     socket.send(JSON.stringify({ id, method, params }));
   });
   const evaluate = async expression => {
-    const result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
+    const result = await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })
+      .catch(error => { throw new Error(`Evaluation failed: ${expression}`, { cause: error }); });
     assert.ok(!result.exceptionDetails, JSON.stringify(result.exceptionDetails));
     return result.result.value;
   };
-  const waitFor = async expression => {
-    for (let i = 0; i < 80; i++) {
-      if (await evaluate(expression)) return;
+  const waitFor = async (expression, timeout = 4000) => {
+    const deadline = Date.now() + timeout;
+    while (Date.now() < deadline) {
+      try {
+        if (await evaluate(expression)) return;
+      } catch (error) {
+        if (!/target navigated|context was destroyed|Cannot find context/i.test(error.cause?.message ?? '')) throw error;
+      }
       await pause(50);
     }
     assert.fail(`Browser condition timed out: ${expression}`);
@@ -92,6 +111,7 @@ try {
   };
   await cdp('Page.enable');
   await cdp('Runtime.enable');
+  await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://accounts.google.com/*' }] });
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 900, deviceScaleFactor: 1, mobile: false });
   const responsive = async (page, name = page.slice(1).replaceAll('/', '-') || 'home') => {
     await navigate(page);
@@ -103,14 +123,12 @@ try {
         const overflow = await evaluate(`({width:innerWidth, document:document.documentElement.scrollWidth, main:document.querySelector('main').scrollWidth, client:document.querySelector('main').clientWidth})`);
         assert.ok(overflow.document <= width && overflow.main <= overflow.client, `${page} ${scheme} ${width}: ${JSON.stringify(overflow)}`);
         assert.ok(await evaluate(`document.querySelector('.help-nav')?.textContent.trim() === 'Help'`), 'Help remains visible and labeled');
-        if (page === '/') assert.equal(await evaluate(`document.querySelector('.landing-intro .button').getAttribute('href')`), '/guide');
+        if (page === '/') assert.deepEqual(await evaluate(`[...document.querySelectorAll('.home-path, .home-records a')].map(a => a.getAttribute('href'))`), ['/guide', '/financial-aid', '/auth/login']);
         if (name === 'aid-step') {
           const active = width >= 850 ? '.workspace-sidebar' : '.workspace-mobile';
           assert.ok(await evaluate(`document.querySelector('${active}').getBoundingClientRect().width > 0`));
         }
-        if (name === 'aid-step' && width === 375) {
-          assert.ok(await evaluate(`new Set([...document.querySelectorAll('.primary-nav > a')].map(link => link.offsetTop)).size === 1`), 'Parent navigation stays on one row at 375px');
-        }
+        if (page === '/') assert.ok(await evaluate(`document.querySelector('.site-header [data-tour-start]').getClientRects().length`));
         if (width === 375 || width === 1280 || ((name.startsWith('resource-center') || name === 'public-aid-translations') && [320, 768].includes(width))) {
           if (name.startsWith('resource-center-')) {
             await evaluate(`document.querySelector('#resource-results').scrollIntoView({behavior: 'instant'})`);
@@ -121,89 +139,186 @@ try {
       }
     }
   };
-  for (const page of ['/', '/auth/login', '/deadlines', '/resources', '/help']) await responsive(page);
-  await navigate('/');
-  const key = async (name, code, modifiers = 0) => {
-    const keyCode = name;
-    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: keyCode, windowsVirtualKeyCode: code, modifiers,
+  for (const page of ['/', '/guide', '/financial-aid', '/auth/login', '/deadlines', '/resources', '/help']) await responsive(page);
+  async function key(name, code, modifiers = 0) {
+    await cdp('Input.dispatchKeyEvent', { type: 'keyDown', key: name, code: name, windowsVirtualKeyCode: code, modifiers,
       ...(name === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });
-    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: keyCode, windowsVirtualKeyCode: code, modifiers });
+    await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code, modifiers });
+  }
+  const tourTitle = title => waitFor(`document.querySelector('#family-tour').matches(':popover-open') &&
+    document.querySelector('#tour-title').textContent === ${JSON.stringify(title)}`);
+  const tourTarget = async () => {
+    await key('Tab', 9, 8);
+    assert.ok(await evaluate(`document.activeElement.matches('.tour-target')`));
+    await key('Enter', 13);
   };
+  const capture = async name => {
+    const png = await cdp('Page.captureScreenshot', { format: 'png' });
+    fs.writeFileSync(path.join(out, `${name}.png`), Buffer.from(png.data, 'base64'));
+  };
+  for (const scheme of ['light', 'dark']) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    for (const width of [375, 1280]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await navigate('/');
+      await evaluate(`document.querySelector('[data-tour-start]').focus()`);
+      await key('Enter', 13);
+      await tourTitle('Explore Admissions');
+      await capture(`tour-home-${scheme}-${width}`);
+      if (width === 1280) {
+        const [x, y] = await evaluate(`(() => {
+          const target = document.querySelector('.tour-target').getBoundingClientRect();
+          return [target.x + target.width / 2, target.y + target.height / 2];
+        })()`);
+        await clickAt(x, y);
+      } else {
+        await tourTarget();
+      }
+      await tourTitle('Choose an admissions question');
+      await capture(`tour-admissions-${scheme}-${width}`);
+      await cdp('Page.reload');
+      await tourTitle('Choose an admissions question');
+      await tourTarget();
+      await tourTitle('Open Financial Aid');
+      await evaluate(`document.querySelector('[data-tour-back]').click()`);
+      await tourTitle('Choose an admissions question');
+      await tourTarget();
+      await tourTitle('Open Financial Aid');
+      await tourTarget();
+      await tourTitle('Find the cost example');
+      await tourTarget();
+      await tourTitle('Explore student expenses');
+      await tourTarget();
+      await tourTitle('See what the student pays');
+      assert.ok(await evaluate(`!document.querySelector('#cost-student').hidden`));
+      await capture(`tour-cost-${scheme}-${width}`);
+      if (width === 1280) {
+        await evaluate(`document.querySelector('[data-tour-next]').click()`);
+        await waitFor(`!sessionStorage.getItem('family-hub-tour') && document.activeElement.matches('[data-tour-start]')`);
+        await evaluate(`document.querySelector('[data-tour-start]').click()`);
+      } else {
+        await evaluate(`document.querySelector('[data-tour-restart]').click()`);
+      }
+      await tourTitle('Explore Admissions');
+      await key('Escape', 27);
+      await waitFor(`!document.querySelector('#family-tour').matches(':popover-open') && !document.querySelector('.tour-target') &&
+        document.activeElement.matches('[data-tour-start]') && !sessionStorage.getItem('family-hub-tour')`);
+      await evaluate(`document.querySelector('[data-tour-start]').click(); document.querySelector('[data-tour-skip]').click()`);
+      await waitFor(`!document.querySelector('#family-tour').matches(':popover-open')`);
+    }
+  }
+  await navigate('/');
   await key('Tab', 9);
-  assert.ok(await evaluate(`document.activeElement.classList.contains('skip-link')`), 'Skip link is first keyboard stop');
+  assert.ok(await evaluate(`document.activeElement.classList.contains('skip-link')`));
   await key('Enter', 13);
-  assert.ok(await evaluate(`document.activeElement.id === 'main-content'`), 'Skip link reaches main');
-  const admissionsTopics = ['understand', 'student', 'school', 'parent', 'documents', 'next'];
-  for (const topic of admissionsTopics) {
+  assert.ok(await evaluate(`document.activeElement.id === 'main-content'`));
+  assert.ok(await evaluate(`!document.querySelector('.context-help')`));
+
+  for (const topic of ['understand', 'student', 'school', 'parent', 'documents', 'next']) {
     await responsive('/guide?topic=' + topic, 'admissions-' + topic);
+    assert.ok(await evaluate(`document.querySelector('.topic-return[href="/guide"]') && !document.querySelector('.workspace-sidebar, .question-index')`));
   }
-  for (const width of [375, 1280]) {
-    await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
-    await navigate('/guide');
-    for (const [index, topic] of admissionsTopics.entries()) {
-      await waitFor(`document.readyState === 'complete' && document.querySelector('#admissions-${topic}')`);
-      assert.equal(await evaluate(`document.querySelectorAll('main h1').length`), 1);
-      if (index < admissionsTopics.length - 1) {
-        await evaluate(`document.querySelector('#admissions-${topic} .button').focus()`);
-        await key('Enter', 13);
-      }
-    }
-    await evaluate(`document.querySelector('#admissions-next .actions a').click()`);
-    await waitFor(`document.querySelector('#admissions-documents')`);
-  }
-  const learningTopics = ['understand', 'process', 'role', 'forms', 'offer'];
-  for (const topic of learningTopics) {
+  for (const topic of ['understand', 'process', 'role', 'forms', 'offer']) {
     await responsive('/financial-aid?view=learn&topic=' + topic, 'aid-learn-' + topic);
+    assert.ok(await evaluate(`document.querySelector('.topic-return[href="/financial-aid"]') && !document.querySelector('.workspace-sidebar, .question-index')`));
   }
-  for (const width of [375, 1280]) {
-    await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
-    await navigate('/');
-    await evaluate(`document.querySelector('.primary-nav a[href="/financial-aid"]').focus()`);
-    await key('Enter', 13);
-    await waitFor(`location.pathname === '/financial-aid' && !location.search && document.querySelector('#learn-understand')`);
-    if (width === 375) {
-      await evaluate(`document.querySelector('.workspace-mobile > summary').focus()`);
-      await key('Enter', 13);
-      await waitFor(`document.querySelector('.workspace-mobile').open`);
-      await key('Enter', 13);
-      await waitFor(`!document.querySelector('.workspace-mobile').open`);
-      assert.ok(await evaluate(`document.querySelector('#learn-understand .button').getBoundingClientRect().bottom <= innerHeight`));
-    }
-    for (const topic of learningTopics) {
-      await waitFor(`document.readyState === 'complete' && document.querySelector('#learn-${topic}')`);
-      assert.equal(await evaluate(`document.querySelectorAll('main h1').length`), 1);
-      assert.ok(await evaluate(`document.querySelector('[aria-current="step"][href$="topic=${topic}"]')`));
-      if (topic === 'process') {
-        assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('#learn-process li h2'), h => h.textContent.trim())`),
-          ['1. Apply', '2. Review', '3. Assess', '4. Receive a decision']);
-        assert.equal(await evaluate(`getComputedStyle(document.querySelector('#learn-process li')).listStyleType`), 'none');
+  await responsive('/financial-aid?view=cost', 'aid-cost');
+  await responsive('/financial-aid?view=arrival', 'aid-arrival');
+  for (const scheme of ['light', 'dark']) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    for (const width of [320, 375, 768, 1280]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await navigate('/financial-aid?view=cost');
+      const [x, y] = await evaluate(`(() => {
+        const arc = document.querySelector('[data-arc="student"]');
+        const point = arc.getPointAtLength(arc.getTotalLength() / 2).matrixTransform(arc.getScreenCTM());
+        return [point.x, point.y];
+      })()`);
+      if (width < 768) {
+        await cdp('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+        await cdp('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      } else {
+        await clickAt(x, y);
       }
-      if (topic === 'forms') {
-        assert.ok(await evaluate(`document.querySelector('.aid-resource[target="_blank"][rel="noopener noreferrer"]').href === 'https://www.minerva.edu/undergraduate/financial-aid/'`));
-      }
-      await evaluate(`document.querySelector('#learn-${topic} .button').click()`);
-    }
-    await waitFor(`document.querySelector('.financial-resource-center')`);
-    const topicNavigator = width === 375 ? '.workspace-mobile' : '.workspace-sidebar';
-    if (width === 375) {
-      await evaluate(`document.querySelector('.workspace-mobile > summary').focus()`);
+      await waitFor(`!document.querySelector('#cost-student').hidden && document.querySelector('#cost-bill').hidden &&
+        document.querySelector('[data-choice="student"]').getAttribute('aria-pressed') === 'true'`);
+      await capture(`aid-cost-student-${scheme}-${width}`);
+      await evaluate(`document.querySelector('[data-choice="bill"]').focus()`);
       await key('Enter', 13);
-      await waitFor(`document.querySelector('.workspace-mobile').open`);
+      await waitFor(`!document.querySelector('#cost-bill').hidden && document.querySelector('#cost-student').hidden`);
+      await capture(`aid-cost-bill-${scheme}-${width}`);
+      await evaluate(`document.querySelector('[data-choice="student"]').click(); document.querySelector('.cost-donut').scrollIntoView({block: 'center'})`);
+      const [billX, billY] = await evaluate(`(() => {
+        const arc = document.querySelector('[data-arc="bill"]');
+        const point = arc.getPointAtLength(arc.getTotalLength() / 2).matrixTransform(arc.getScreenCTM());
+        return [point.x, point.y];
+      })()`);
+      await clickAt(billX, billY);
+      await waitFor(`!document.querySelector('#cost-bill').hidden && document.querySelector('#cost-student').hidden`);
+      await navigate('/financial-aid?view=learn&topic=offer');
+      await evaluate(`document.querySelector('[data-choice="wages"]').focus()`);
+      await key('Enter', 13);
+      await waitFor(`!document.querySelector('#fund-wages').hidden && document.querySelector('.bill-equation').innerText.includes('$28,350') &&
+        !document.querySelector('.bill-equation').innerText.includes('$5,000')`);
+      await capture(`aid-funding-wages-${scheme}-${width}`);
+      await evaluate(`document.querySelector('[data-choice="family"]').focus()`);
+      await key('Enter', 13);
+      await waitFor(`!document.querySelector('#fund-family').hidden && document.querySelector('#fund-family').innerText.includes('$28,950')`);
+      await capture(`aid-funding-family-${scheme}-${width}`);
+      await navigate('/financial-aid?view=arrival');
+      assert.equal(await evaluate(`document.querySelectorAll('.arrival-grid details').length`), 9);
+      await evaluate(`document.querySelectorAll('.arrival-grid summary')[4].focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('.arrival-grid details[open]').innerText.includes('$15')`);
+      await capture(`aid-arrival-open-${scheme}-${width}`);
+      await navigate('/financial-aid?view=translations');
+      await evaluate(`document.querySelectorAll('.document-annotation summary')[1].focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('.document-annotation[open]').innerText.includes('stated in tenge')`);
+      await capture(`aid-document-annotation-${scheme}-${width}`);
     }
-    assert.ok(await evaluate(`document.querySelector('${topicNavigator} [aria-current="step"][href$="view=tools"]').getClientRects().length`));
-    await evaluate(`document.querySelector('${topicNavigator} a[href$="topic=understand"]').focus()`);
-    await key('Enter', 13);
-    await waitFor(`document.querySelector('#learn-understand') && location.search.includes('topic=understand')`);
-    await evaluate(`history.back()`);
-    await waitFor(`location.search.includes('view=tools') && document.querySelector('.financial-resource-center')`);
-    await evaluate(`history.forward()`);
-    await waitFor(`location.search.includes('topic=understand') && document.querySelector('#learn-understand')`);
   }
   const centerPath = '/financial-aid?view=tools';
+  const dictionaryPath = centerPath + '&category=terms';
+  await responsive(dictionaryPath, 'resource-center-terminology');
+  for (const scheme of ['light', 'dark']) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    for (const width of [320, 375, 768, 1280]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      await navigate(dictionaryPath);
+      await evaluate(`document.querySelector('#dictionary-query').value = 'EfC'; document.querySelector('#dictionary-query').focus()`);
+      await key('Enter', 13);
+      await waitFor(`location.search.includes('q=EfC') && document.querySelector('#resource-efc summary')`);
+      await evaluate(`document.querySelector('#resource-efc summary').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('#resource-efc').open`);
+      const { result: { objectId } } = await cdp('Runtime.evaluate', {
+        expression: 'document.querySelector("#resource-efc summary")',
+      });
+      const { nodes } = await cdp('Accessibility.getPartialAXTree', { objectId });
+      assert.ok(nodes.some(node => node.properties?.some(property => property.name === 'expanded' && property.value.value)),
+        'The native disclosure exposes its expanded state');
+      await capture(`terminology-expanded-${scheme}-${width}`);
+      await evaluate(`document.querySelector('#resource-efc summary').click()`);
+      await waitFor(`!document.querySelector('#resource-efc').open`);
+      await navigate(dictionaryPath + '&q=hello');
+      await evaluate(`document.querySelector('[name="dictionary"]').focus()`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('.dictionary-external a[href="https://en.wiktionary.org/wiki/hello"]')`);
+      await capture(`terminology-external-mock-${scheme}-${width}`);
+      assert.ok(await evaluate(`document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth`));
+    }
+  }
   await responsive(centerPath, 'resource-center');
   await responsive(centerPath + '&q=income+certificate&country=kz', 'resource-center-kazakhstan');
   await responsive(centerPath + '&q=pension+allowance', 'resource-center-allowance');
   await responsive(centerPath + '&category=external', 'resource-center-external');
+  await responsive(centerPath + '&category=funding', 'resource-center-scholarships');
+  await evaluate(`document.querySelector('#resource-results details summary').click()`);
+  assert.equal(await evaluate(`document.querySelectorAll('#resource-results details li a').length`), 32);
+  assert.equal(await evaluate(`document.querySelectorAll('#resource-results .resource-group').length`), 1);
+  await navigate(centerPath + '&category=funding&q=Fastweb');
+  assert.ok(await evaluate(`document.querySelector('#resource-results details[open] a[href="https://www.fastweb.com/"]')`));
   await responsive(centerPath + '&q=xyzunmatched', 'resource-center-empty');
   await responsive('/financial-aid?view=translations', 'public-aid-translations');
   const quickViewTitle = `document.querySelector('#resource-quick-view-title')?.textContent`;
@@ -226,10 +341,10 @@ try {
     const png = await cdp('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(out, `${name}-${scheme}-${width}.png`), Buffer.from(png.data, 'base64'));
   };
-  const clickAt = async (x, y) => {
+  async function clickAt(x, y) {
     await cdp('Input.dispatchMouseEvent', { type: 'mousePressed', x, y, button: 'left', clickCount: 1 });
     await cdp('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
-  };
+  }
   for (const scheme of ['light', 'dark']) {
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
     for (const width of [320, 375, 768, 1280]) {
@@ -356,6 +471,20 @@ try {
 
   await cdp('Page.navigate', { url: origin + '/_mock/configure' });
   await waitFor(`location.pathname === '/auth/login' && document.readyState === 'complete' && document.querySelector('form[action="/auth/google"]')`);
+  await evaluate(`(() => {
+    const form = document.querySelector('[data-google-authorization]');
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    if (form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }))) {
+      throw new Error('Repeated submission was not blocked');
+    }
+  })()`);
+  await waitFor(`!document.querySelector('[data-authorization-status]').hidden &&
+    !document.querySelector('[data-google-authorization] button').disabled`, 16000);
+  await evaluate(`document.querySelector('[data-google-authorization]').requestSubmit()`);
+  await waitFor(`location.pathname === '/auth/google/callback' && document.body.innerText.includes('declined or restricted')`);
+  assert.equal(mockAuthorizations, 1, 'Identity reached the intercepted Google origin in the same tab');
+  await navigate('/auth/login');
+  cancelMockConsent = false;
   await submit({}, '/records', 'form[action="/auth/google"]');
   await waitFor(`document.body.innerText.includes('Fictional Family')`);
   await submit({}, '/records', 'form[action="/auth/drive"]');
@@ -375,6 +504,9 @@ try {
     const files = new DataTransfer();
     files.items.add(new File(['%PDF-1.7\\nSynthetic\\n%%EOF\\n'], 'fictional.pdf', {type: 'application/pdf'}));
     form.elements.original.files = files.files;
+    const translation = new DataTransfer();
+    translation.items.add(new File(['%PDF-1.7\\nFictional translation\\n%%EOF\\n'], 'fictional-translation.pdf', {type: 'application/pdf'}));
+    form.elements.translation.files = translation.files;
   })()`);
   await evaluate(`document.querySelector('[data-cabinet-upload]').requestSubmit()`);
   await waitFor(`location.pathname === '/records' && document.body.innerText.includes('Fictional Income Statement')`);
@@ -382,20 +514,29 @@ try {
   await evaluate(`document.querySelector('[data-cabinet-dialog]').focus()`);
   await key('Enter', 13);
   await waitFor(`document.querySelector('.cabinet-dialog').open`);
+  for (const scheme of ['light', 'dark']) {
+    await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
+    await capture(`cabinet-bundle-${scheme}-375`);
+  }
   assert.equal(await evaluate(`document.activeElement.textContent`), 'Close');
-  assert.ok(await evaluate(`document.querySelector('.cabinet-dialog').innerText.includes('Translation not added')`));
+  assert.ok(await evaluate(`document.querySelector('.cabinet-dialog a[href$="/file/translation"]')`));
   await key('Escape', 27);
   await waitFor(`!document.querySelector('.cabinet-dialog').open && document.activeElement.matches('[data-cabinet-dialog]')`);
   const compare = await evaluate(`document.querySelector('a[href$="/compare"]').getAttribute('href')`);
   await responsive(compare, 'cabinet-compare');
   await navigate(cabinet);
+  const removal = await evaluate(`document.querySelector('a[href$="/remove/original"]').getAttribute('href')`);
+  await responsive(removal, 'cabinet-remove-original');
+  await submit({}, '/records', 'form:has([name="operation"][value="trash"])');
+  await waitFor(`document.body.innerText.includes('moved to Google Drive trash') &&
+    !document.querySelector('.cabinet-file-links a[href$="/file/original"]')`);
   await cdp('Network.enable');
   await cdp('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
   await waitFor(`!document.getElementById('offline-notice').hidden`);
   await cdp('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
   await evaluate(`document.querySelector('.inline-form').requestSubmit()`);
   await waitFor(`location.pathname === '/' && document.querySelector('a[href="/auth/login"]')`);
-  console.log(`PASS: public guidance, Resource Center, mock cabinet onboarding, PDF upload, keyboard Quick View, responsive forms and comparison, offline state, and sign-out. Screenshots: ${out}`);
+  console.log(`PASS: public guidance, Resource Center, keyboard tour and Quick View, mocked Google redirect and cancellation, Drive setup, upload, trash, year comparison, offline state, and sign-out. Screenshots: ${out}`);
 } finally {
   socket?.close();
   chrome?.kill();

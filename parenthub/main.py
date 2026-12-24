@@ -9,6 +9,7 @@ from .aid_guidance import GUIDANCE
 from .deadline_events import ADMISSIONS_URL, calendar_bytes, homepage_deadline, upcoming_events
 from .extensions import db
 from .financial_resources import resource_center
+from . import dictionary_api
 from .models import OfficialDeadline, Resource
 
 bp = Blueprint('main', __name__)
@@ -33,7 +34,7 @@ def shared_css(filename):
 @bp.get('/')
 def home():
     now = datetime.now(timezone.utc)
-    return render_template('home.html', title='Support your Minerva applicant',
+    return render_template('home.html', title='Home',
                            deadline=homepage_deadline(now), now=now, admissions_url=ADMISSIONS_URL)
 
 
@@ -53,6 +54,7 @@ def help_center():
 
 @bp.get('/financial-aid')
 def financial_aid():
+    """Render the selected aid view, including an explicit dictionary lookup."""
     focused_category = request.args.get('category')
     view = request.args.get('view')
     if view is None and focused_category:
@@ -73,7 +75,7 @@ def financial_aid():
             abort(404)
         destination, params = LEGACY_AID_STEPS[step]
         return redirect(aid_link(destination, **params))
-    if view not in {'learn', 'tools', 'documents', 'process', 'glossary', 'translations', 'currency'}:
+    if view not in {'learn', 'tools', 'documents', 'process', 'glossary', 'translations', 'currency', 'cost', 'arrival', 'decision'}:
         abort(404)
     topics = GUIDANCE['topics']
     topic_keys = [topic['key'] for topic in topics]
@@ -91,6 +93,11 @@ def financial_aid():
         )
         if request.args.get('entry') and not center['selected']:
             abort(404)
+        if center['category'] == 'terms' and not center['selected']:
+            center['dictionary_word'] = dictionary_api.lookup_word(center['query'])
+            if (request.args.get('dictionary') == '1' and center['dictionary_word']
+                    and not center['groups'].get('terms')):
+                center['dictionary_entry'], center['dictionary_status'] = dictionary_api.lookup(center['dictionary_word'])
     return render_template('aid.html', title='Financial Aid', examples=AID_EXAMPLES,
                            guidance=GUIDANCE, view=view, aid_link=aid_link, topic_index=topic_index,
                            center=center)

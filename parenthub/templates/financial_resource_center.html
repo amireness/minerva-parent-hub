@@ -1,12 +1,12 @@
 {% from 'icons.html' import icon %}
 {% from 'resource_quick_view.html' import details, external_link %}
-{% set resource_icons = {'documents': 'aid', 'terms': 'guide', 'external': 'external',
+{% set resource_icons = {'documents': 'aid', 'terms': 'guide', 'external': 'external', 'funding': 'external',
                          'Document translation': 'translation', 'Currency reference': 'exchange',
                          'Official financial aid': 'guide'} %}
 
-{% macro resource_url(id=none, anchor=none) %}
+{% macro resource_url(id=none, anchor=none, fallback_category=none) %}
 {{- aid_link('tools', q=center.query or none, country=center.country or none,
-             category=center.category or none, entry=id, _anchor=anchor) -}}
+             category=center.category or fallback_category, entry=id, _anchor=anchor) -}}
 {% endmacro %}
 
 {% macro shortcut(url, symbol, title, description, resource=none) %}
@@ -31,13 +31,13 @@
 <div class="financial-resource-center">
   <header class="resource-center-intro">
     <h1 class="view-heading">Financial Aid Resource Center</h1>
-    <p>Look up financial documents and terms, or find a resource that can help.</p>
+    {% if center.category != 'terms' %}<p>Look up financial documents and terms, or find a resource that can help.</p>
     <form class="resource-search" action="{{ url_for('main.financial_aid', _anchor='resource-results') }}" method="get" role="search" aria-label="Financial aid resources">
       <input type="hidden" name="view" value="tools">
       {% if applicant %}<input type="hidden" name="applicant" value="{{ applicant.id }}">{% endif %}
       {% if center.category %}<input type="hidden" name="category" value="{{ center.category }}">{% endif %}
       <div>
-        <label for="resource-query">Search resources</label>
+        <label for="resource-query">{{ {'funding': 'Search scholarships', 'documents': 'Search documents', 'terms': 'Search terminology', 'external': 'Search tools and examples'}.get(center.category, 'Search all categories') }}</label>
         <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="Income certificate, allowance, translation" aria-describedby="resource-search-hint">
       </div>
       <div>
@@ -55,11 +55,12 @@
       <a class="resource-clear" href="{{ aid_link('tools') }}">Clear search and filters</a>
       {% endif %}
     </form>
+    {% endif %}
   </header>
 
   <nav class="section-nav resource-categories" aria-label="Resource categories">
-    <a href="{{ aid_link('tools', q=center.query or none, country=center.country or none) }}"{% if not center.category %} aria-current="page"{% endif %}>All resources</a>
-    {% for key, label in {'documents': 'Documents', 'terms': 'Terminology', 'external': 'External resources'}.items() %}
+    {% if filtered %}<a href="{{ aid_link('tools', q=center.query or none) }}"{% if not center.category %} aria-current="page"{% endif %}>All categories</a>{% endif %}
+    {% for key, label in {'funding': 'Scholarships', 'documents': 'Documents', 'terms': 'Terminology', 'external': 'Tools & Examples'}.items() %}
     <a href="{{ aid_link('tools', q=center.query or none, country=center.country or none, category=key, _anchor='resource-results') }}"{% if center.category == key %} aria-current="page"{% endif %}>{{ label }}</a>
     {% endfor %}
   </nav>
@@ -73,6 +74,10 @@
       {% endfor %}
       <li>{{ shortcut(aid_link('translations'), 'translation', 'Read a Kazakhstan payslip', 'Match Russian labels with their English meaning.') }}</li>
     </ul>
+    {% for key, (group, entry) in center.featured.items() %}
+    {% set symbol = resource_icons.get(entry.category, resource_icons[group]) %}
+    <template id="resource-content-{{ key }}" data-title="{{ entry.title }}">{{ details(group, entry, center, symbol) }}</template>
+    {% endfor %}
   </section>
   {% endif %}
 
@@ -80,15 +85,20 @@
     {% if center.selected %}
     {% set group, entry = center.selected %}
     <section id="resource-detail" class="panel resource-detail-page">
-      <a href="{{ resource_url(anchor='resource-' ~ entry.id) }}">Back to results</a>
+      <a href="{{ resource_url(anchor='resource-' ~ entry.id, fallback_category=group if not (center.query or center.country) else none) }}">Back to results</a>
       <h2 class="section-header">{{ entry.title }}</h2>
       {{ details(group, entry, center, resource_icons.get(entry.category, resource_icons[group])) }}
     </section>
+    {% elif center.category == 'terms' %}
+    {% include 'financial_dictionary.html' %}
     {% else %}
-    {% for key, entries in center.groups.items() %}
+    {% for key, entries in center.groups.items() if filtered %}
     <section class="resource-group" aria-labelledby="resource-{{ key }}-heading">
       <h2 class="section-header" id="resource-{{ key }}-heading">{{ center.categories[key] }}</h2>
       {% if key == 'external' %}<p class="caption">Third-party services operate independently of Minerva.</p>{% endif %}
+      {% if key == 'funding' %}
+      <p>These third-party services come from ATLAS, an unofficial list. Check eligibility for your citizenship, country, university, and program. Use free lists and check with Minerva about how an outside award may affect your aid.</p>
+      {% endif %}
       <div class="resource-center-cards">
         {% for entry in entries %}
         {% set symbol = resource_icons.get(entry.category, resource_icons[key]) %}
@@ -109,11 +119,25 @@
       </div>
     </section>
     {% else %}
+    {% if filtered and not (center.scholarships and center.query and center.category in ('', 'funding')) %}
     <div class="panel">
       <p>No matching resources found. Try another term or browse the categories.</p>
-      {% if filtered %}<p><a href="{{ aid_link('tools') }}">Clear search and filters</a></p>{% endif %}
+      <p><a href="{{ aid_link('tools') }}">Clear search and filters</a></p>
     </div>
+    {% endif %}
     {% endfor %}
+    {% if center.scholarships and (center.category == 'funding' or (center.query and not center.category)) %}
+      <details class="aid-term"{% if center.query %} open{% endif %}>
+        <summary>{{ 'Matching ATLAS resources' if center.query else 'See all 32 ATLAS resources' }}</summary>
+        <p class="caption">ATLAS is an unofficial directory, last checked December 10, 2026. Confirm each listing and your eligibility with its provider.</p>
+        {% for group, links in center.scholarships.items() %}
+        <h3 class="body-strong">{{ group }}</h3>
+        <ul class="plain-list">
+          {% for link in links %}<li>{{ external_link(link) }}</li>{% endfor %}
+        </ul>
+        {% endfor %}
+      </details>
+    {% endif %}
     {% endif %}
   </section>
 
@@ -127,9 +151,12 @@
   </dialog>
   {% endif %}
 
+  {% if center.category != 'terms' %}
   {{ minerva_requirements(center.minerva_context, center.sources) }}
   <p class="caption">General guidance only. Minerva determines documentation requirements and financial aid eligibility.</p>
+  {% endif %}
 
+  {% if center.category == 'external' or (not center.category and not filtered) %}
   <section class="resource-frequent" aria-labelledby="practice-heading">
     <h2 class="section-header" id="practice-heading">Related examples and tools</h2>
     <ul class="resource-shortcuts" role="list">
@@ -140,4 +167,5 @@
     </ul>
     <a class="aid-back" href="{{ aid_link('learn', topic='understand') }}">Back to Financial Aid guide</a>
   </section>
+  {% endif %}
 </div>

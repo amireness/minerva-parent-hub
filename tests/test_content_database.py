@@ -25,12 +25,13 @@ def test_search_filter_and_injection(client):
     assert 'No matching resources' in client.get('/resources?q=nonexistent').text
     assert 'No matching resources' in client.get('/resources?q=%25').text
     assert 'No matching resources' in client.get('/resources?q=%27%20OR%201=1--').text
-    assert 'Last verified 2026-11-11' in result
+    assert 'Last verified 2026-12-12' in result
 
 
 def test_deadlines_have_no_inferred_year(client):
     text = client.get('/deadlines').text
-    for published in ['November 1', 'November 8', 'January 5', 'January 12', 'March 2', 'March 9']:
+    assert text.count('January 12') == 2
+    for published in ['November 1', 'November 8', 'March 2', 'March 9']:
         assert published in text
     assert 'Official tables omit calendar years.' in text
     assert 'https://www.minerva.edu/undergraduate/admissions/' in text

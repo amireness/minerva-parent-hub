@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from 'learning_topics.html' import topic_navigation %}
+{% from 'learning_topics.html' import question_index %}
 {% set topic = topics[topic_index] %}
 {% block page_heading %}{% endblock %}
 {% block content %}
@@ -15,8 +15,14 @@
   'financial_aid': url_for('main.financial_aid'),
   'deadlines': url_for('main.deadlines')
 } %}
-<div class="preparation-workspace">
-  {{ topic_navigation(topics, topic_index, topic_links, 'Admissions') }}
+{% if not request.args.get('topic') %}
+{% set questions = [] %}
+{% for item in topics %}{% set _ = questions.append((item.heading, topic_links[loop.index0])) %}{% endfor %}
+<header class="guide-index-heading"><h1 class="view-heading">Admissions</h1></header>
+{{ question_index(questions, 'Admissions') }}
+{% else %}
+<div class="focused-guide">
+  <a class="topic-return" href="{{ url_for('main.guide') }}">Admissions topics</a>
   <section class="panel aid-focus aid-learning" id="admissions-{{ topic.key }}" aria-labelledby="admissions-title" data-admissions-guide>
     <h1 class="view-heading" id="admissions-title">{{ topic.heading }}</h1>
     {% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}
@@ -31,14 +37,9 @@
       <a href="{{ links[key] }}"{% if links[key].startswith('https://') %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
-    <div class="actions">
-      {% if topic_index + 1 < topics|length %}
-      <a class="button" href="{{ topic_links[topic_index + 1] }}">Next</a>
-      {% endif %}
-      <a href="{{ topic_links[topic_index - 1] if topic_index else url_for('main.home') }}">Back</a>
-    </div>
   </section>
 </div>
+{% endif %}
 {% if not request.args.get('topic') %}
 <script src="{{ url_for('static', filename='admissions-guidance.js') }}" defer></script>
 {% endif %}

@@ -1,12 +1,26 @@
 {% extends 'base.html' %}
+{% from 'icons.html' import icon %}
 {% block page_heading %}{% endblock %}
 {% block content %}
 <div class="product-home">
-  <section class="landing-intro">
-    <h1 class="view-heading">Support your Minerva applicant</h1>
-    <div class="actions">
-      <a class="button" href="{{ url_for('main.guide') }}">Explore Admissions</a>
+  <section class="landing-intro" aria-labelledby="home-title">
+    <h1 class="view-heading" id="home-title">Minerva Family Hub</h1>
+    <p>Understand admissions and financial aid, and keep financial aid records organized. For students, parents, and guardians.</p>
+  </section>
+  <nav class="home-paths" aria-label="Explore the guides">
+    <a class="home-path" data-tour-home="admissions" href="{{ url_for('main.guide') }}">
+      {{ icon('journey') }}<span><strong>Admissions</strong><span>Find out how to apply and who does what.</span></span>{{ icon('arrow') }}
+    </a>
+    <a class="home-path" data-tour-home="aid" href="{{ url_for('main.financial_aid') }}">
+      {{ icon('aid') }}<span><strong>Financial Aid</strong><span>Understand costs, forms, and supporting documents.</span></span>{{ icon('arrow') }}
+    </a>
+  </nav>
+  <section class="home-records panel" data-tour-home="records" aria-labelledby="home-records-title">
+    <div>
+      <h2 class="section-header" id="home-records-title">Private financial aid records</h2>
+      <p>Use Google to manage document bundles and reporting notes in your own Drive. The guides are open to everyone.</p>
     </div>
+    <a class="button" href="{{ url_for('cabinet.home' if g.account else 'auth.login') }}">{{ 'Open My Records' if g.account else 'Sign in with Google' }}</a>
   </section>
   {% if deadline %}{% include 'deadline_feature.html' %}{% else %}
   <div class="home-dates">

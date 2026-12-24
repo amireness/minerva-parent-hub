@@ -16,12 +16,13 @@ def test_center_is_public_and_connected_to_financial_aid(client):
     response = client.get(URL)
     assert response.status_code == 200 and response.headers['Cache-Control'] == 'no-store'
     assert '<h1 class="view-heading">Financial Aid Resource Center</h1>' in response.text
-    assert '<a class="reference-card" id="resource-deepl"' in response.text
+    assert '<a class="reference-card" id="resource-deepl"' not in response.text
+    assert 'class="resource-group"' not in response.text
     assert '<details class="reference-card"' not in response.text
     assert response.text.count('<dialog class="resource-quick-view"') == 1
     assert 'data-resource="allowance"' in response.text and 'Read a Kazakhstan payslip' in response.text
-    for label in ('Financial Document Reference Library', 'Financial Terminology Guide',
-                  'Recommended External Resources', 'Common lookups', 'Published Minerva requirements',
+    for label in ('Scholarships', 'Documents', 'Terminology', 'Tools &amp; Examples',
+                  'Common lookups', 'Published Minerva requirements',
                   'Confirm with Minerva Financial Aid', 'Back to Financial Aid guide'):
         assert label in response.text
     assert 'name="q"' in response.text and 'name="country"' in response.text
@@ -63,7 +64,7 @@ def test_combined_filters_empty_state_and_clear(client):
     assert 'No matching resources found. Try another term or browse the categories.' in page
     assert 'href="/financial-aid?view=tools">Clear search and filters' in page
     assert 'id="resource-br-income-withholding"' not in page
-    assert client.get(URL).text.count('Verified general document information') == 3
+    assert client.get(URL + '&category=documents').text.count('Verified general document information') == 3
 
 
 def test_allowance_retains_different_payment_types_and_context(client):
@@ -120,7 +121,7 @@ def test_external_links_are_safe_and_search_cannot_inject_html(client):
                 self.links.append(attributes)
 
     parser = ExternalLinks()
-    parser.feed(client.get(URL).text)
+    parser.feed(client.get(URL + '&category=external').text)
     assert len(parser.links) >= len(CATALOG['external'])
     for link in parser.links:
         assert safe_source({'label': 'link', 'url': link['href']})
@@ -183,3 +184,17 @@ def test_public_search_requires_no_database_storage(client, app):
             event.remove(engine, 'before_cursor_execute', record)
         assert not statements
         assert before == inspect(engine).get_table_names()
+def test_atlas_preview_and_full_list(client):
+    from parenthub.financial_resources import SCHOLARSHIP_SOURCES, safe_source
+
+    assert sum(len(links) for links in SCHOLARSHIP_SOURCES.values()) == 32
+    assert all(safe_source(link) for links in SCHOLARSHIP_SOURCES.values() for link in links)
+    response = client.get('/financial-aid?view=tools&category=funding')
+    assert response.status_code == 200
+    assert 'See all 32 ATLAS resources' in response.text and 'December 10, 2026' in response.text
+    assert response.text.count('class="reference-card"') == 3
+    assert all(link['url'] in response.text for group in SCHOLARSHIP_SOURCES.values() for link in group)
+    search = client.get(URL + '&category=funding&q=Fastweb').text
+    assert 'Matching ATLAS resources' in search and 'https://www.fastweb.com/' in search
+    detail = client.get('/financial-aid?view=tools&category=funding&entry=funding-us-study')
+    assert detail.status_code == 200 and 'href="https://fundingusstudy.org/"' in detail.text

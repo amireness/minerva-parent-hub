@@ -36,7 +36,7 @@ def write_public_content(session):
             session.add(row)
         for key, value in values.items():
             setattr(row, key, value)
-        row.last_verified = date.fromisoformat(content['last_verified'])
+        row.last_verified = date.fromisoformat(values.get('last_verified', content['last_verified']))
         resources[row.slug] = row
     session.flush()
     aid_items = [

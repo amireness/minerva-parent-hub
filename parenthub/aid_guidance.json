@@ -10,7 +10,7 @@
         ["What your family can pay", "Minerva looks at your family's financial situation to understand how much help you need. This is called financial need."],
         ["Help with costs", "Students and families are expected to contribute. Aid may help with some of the costs."]
       ],
-      "note": "Aid depends on available funding, so an offer is not guaranteed. Minerva may consider financial need in admissions."
+      "note": "Aid depends on available funding, so an offer is not guaranteed. The Financial Aid Team evaluates aid applications separately from admissions review."
     },
     {
       "key": "process",
@@ -44,7 +44,7 @@
         ["College Board CSS Profile", "Complete this form about family finances on College Board to apply for aid. Minerva requires it for international applicants too.", "https://cssprofile.collegeboard.org/"],
         ["Minerva Financial Aid Questionnaire", "After submitting the CSS Profile, use Minerva's Financial Aid Center to answer additional questions and submit the requested records.", "https://www.minerva.edu/financial-aid-center/"]
       ],
-      "note": "The student submits through College Board and Minerva. Parent Hub is for planning."
+      "note": "The student submits through College Board and Minerva. Family Hub is for planning."
     },
     {
       "key": "offer",
