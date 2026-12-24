@@ -99,7 +99,7 @@ category names and the presence of a linked file. Each read also requires
 the sharing parent's current email and a valid accepted invitation to that
 applicant. Removing the share, expiring or revoking the invitation, or
 removing the student link makes the row unavailable on the next request.
-Replacing a file clears the share. Parent Hub sharing never changes Google
+Replacing a file clears the share. Family Hub sharing never changes Google
 Drive permissions or exposes a file URL to the student.
 Responses use the app's existing no-store policy. First-year details and
 confidentiality procedures await specialist validation.

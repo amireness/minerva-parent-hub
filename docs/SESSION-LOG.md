@@ -226,3 +226,25 @@ Admissions, aid, planning, and help in one set of disclosures. Done:
 replaced it with six question-based topics using the Financial Aid
 navigator. Left: ADMISSIONS-GUIDE.md records sources and ambiguities.
 First-use comprehension still needs parent observation.
+
+**2026-11-25: Unified Financial Aid workspace.** Found: the landing
+screen required an extra click, and Useful Tools replaced the topic
+navigator. Done: opened Financial Aid directly on Understand and added
+Useful Tools to the same selector. Left: existing tool URLs and content
+remain available for a separate tool-by-tool review.
+
+**Google Drive financial aid cabinet.** Found: invitations and passwords
+gated a synthetic applicant workspace beside public financial aid
+resources. Done: retired the legacy web journey, added separate Google
+identity and Drive authorization, and stored validated cabinet records
+in the user's Drive. Left: mocked Flask and Chromium verification,
+Google Cloud setup and live OAuth checks pending. Existing SQLite data
+remains available for a separate migration decision.
+
+**2026-12-12: Family Hub winter iteration.** Found: the same-tab Google
+redirect shared a self-only form policy, and cabinet removal only detached
+the record reference. Done: scoped the OAuth form policy, added retry
+feedback and Drive trash recovery, reviewed supplied aid sources, and added
+optional help. Left: live account, Picker, and confidential-use validation
+remain open. The Render demo and the published static guide keep their
+existing release.

@@ -1,6 +1,12 @@
-# Minerva Parent Hub
+# Minerva Family Hub
 
-Minerva Parent Hub is an independent prototype developed as part of the Minerva
+The private cabinet is for fictional test records. See the [Drive setup and
+retention notes](docs/GOOGLE-DRIVE-CABINET.md), [Financial Aid source
+registry](docs/FINANCIAL-AID-SOURCES.md), and [demo walkthrough](docs/DEMO.md).
+The [local release-candidate report](docs/FINAL-DESIGN-CONFORMANCE.md)
+records screen checks and hosted release blockers.
+
+Minerva Family Hub is an independent prototype developed as part of the Minerva
 Admissions AI Research project. It helps parents of prospective students,
 especially international families, navigate admissions and financial aid
 information.
@@ -17,13 +23,17 @@ The free Render service may take a minute to start after inactivity.
 
 - **Admissions guide** with application steps and links to official Minerva resources.
 - **Financial Aid guide** covering the process, forms, parent responsibilities,
-  and how to read an aid offer.
-- **Financial Aid Resource Center** with searchable terminology, country-specific
-  financial document references, and external resources. Quick View dialogs
-  explain terms, documents, and tools without leaving the library.
+  and how to read an aid offer, with interactive cost, funding, arrival, and
+  fictional document examples.
+- **Financial Aid Resource Center** with an expandable local glossary,
+  optional English dictionary lookup, country-specific document references,
+  external tools, and scholarship resources. Quick View keeps resource details
+  in the library.
 - **Translation and currency guidance** with a fictional Kazakhstan payslip
   shown in Russian and English, currency references, and a practice converter.
 - **Deadlines** by admission round, with official sources and links to plan ahead.
+- An optional guided tour and fictional cabinet example are available without
+  signing in.
 
 ### Google-connected personal workspace (local prototype)
 
@@ -49,7 +59,7 @@ python -m flask --app parenthub prepare-db
 python -m flask --app parenthub run
 ```
 
-Open [Parent Hub locally](http://127.0.0.1:5000/). The database preparation command
+Open [Family Hub locally](http://127.0.0.1:5000/). The database preparation command
 creates the SQLite tables and loads the public content.
 
 ## Tests
@@ -66,7 +76,7 @@ Python, Flask, SQLite, HTML, CSS, and JavaScript. The demo is hosted on Render.
 
 ## Disclaimer
 
-Parent Hub is an independent research prototype, not an official Minerva
+Family Hub is an independent research prototype, not an official Minerva
 University admissions or financial aid system. It provides general information.
 Minerva University makes official financial aid eligibility and document
 acceptance decisions.

@@ -1,4 +1,4 @@
-# Project Scratchpad: Minerva Parent Hub
+# Project Scratchpad: Minerva Family Hub
 
 > Active working notes, loaded into every session, so keep it small.
 > Keep only the two most recent session-log entries; roll older ones
@@ -15,6 +15,11 @@
 > scratchpad is worse than none.
 
 ## Current state
+
+- **Design conformance (2026-12-12)**: The approved handoff supersedes
+  the duplicate guide navigation and footer tour. The local candidate
+  uses focused question routes and a tour driven by the highlighted
+  controls. See docs/FINAL-DESIGN-CONFORMANCE.md for release gates.
 
 - **Published state**: Static Pages release 1.0.1 and the Render demo
   remain as published.
@@ -33,6 +38,13 @@
   parent's own admissions steps.
 - **Open content limits**: Official deadlines omit years. Parent access,
   consent duties, and separate financial submission remain unconfirmed.
+- **Winter UX feedback (2026-12-12)**: The owner asked for a charcoal-first,
+  question-led tool and removed the inline question-mark block. **Why:**
+  People should find their own answers, distinguish billed costs from
+  personal spending, and explore the tour on demand.
+- **Winter iteration (2026-12-12)**: Family Hub changes are local. See
+  the Financial Aid source registry and Drive cabinet diagnostics. The
+  records workspace uses the existing Google Drive folder and manifest.
 - **Next**: Owner review with fictional files and designated OAuth test
   accounts. Live provider testing, privacy and security review, and real
   parent feedback remain open. See docs/GOOGLE-DRIVE-CABINET.md.
@@ -152,6 +164,7 @@ the entry retire when circumstances change).
 | Separate parent financial aid submission | Owner excluded it from Week 1; confidentiality unconfirmed | Owner authorizes later exploration and Minerva confirms the workflow |
 | Google Sign-In, student-managed invitations, and revocation controls | First iteration uses existing authentication and local development issuance | Owner scopes a later iteration |
 | Official application integration | Owner limited this iteration to synthetic data | Owner explicitly authorizes a separate scope |
+| Embedded document viewer, event calendar, forced onboarding | The winter scope keeps authorized Drive links, the official events link, and optional help | Owner requests a separate scope |
 
 ---
 
@@ -160,17 +173,13 @@ the entry retire when circumstances change).
 <!-- Append-only. Format: state found → work done → state left.
      Keep entries short: one paragraph per session. -->
 
-**2026-11-25: Unified Financial Aid workspace.** Found: the landing
-screen required an extra click, and Useful Tools replaced the topic
-navigator. Done: opened Financial Aid directly on Understand and added
-Useful Tools to the same selector. Left: existing tool URLs and content
-remain available for a separate tool-by-tool review.
+**2026-12-12: Winter UX redesign.** Found: the owner wanted clearer guide
+entry points and a tour tied to actual controls. Done: added question
+indexes, a spotlight tour, and separate views of charges and personal
+costs. Left: real-family observation and live hosted checks remain open.
 
-
-**Google Drive financial aid cabinet.** Found: invitations and passwords
-gated a synthetic applicant workspace beside public financial aid
-resources. Done: retired the legacy web journey, added separate Google
-identity and Drive authorization, and stored validated cabinet records
-in the user's Drive. Left: mocked Flask and Chromium verification,
-Google Cloud setup and live OAuth checks pending. Existing SQLite data
-remains available for a separate migration decision.
+**2026-12-12: Design conformance.** Found: the handoff rejected the
+duplicate guide navigation, static aid figures, stacked resource lists,
+and tour that lost its step on navigation. Done: implemented focused
+routes and interactive public tools without changing private storage.
+Left: review the local candidate and complete the hosted and privacy gates.
