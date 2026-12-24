@@ -280,6 +280,37 @@ try {
   }
   const centerPath = '/financial-aid?view=tools';
   const dictionaryPath = centerPath + '&category=terms';
+  const efcSummary = '#resource-efc > summary';
+  const efcState = `(() => {
+    const summary = document.querySelector('${efcSummary}');
+    const rect = summary?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : null;
+    const y = rect ? rect.top + rect.height / 2 : null;
+    const hit = rect ? document.elementFromPoint(x, y) : null;
+    return {
+      search: location.search, hash: location.hash, ready: document.readyState,
+      focused: document.activeElement === summary, activeTag: document.activeElement?.tagName,
+      activeId: document.activeElement?.id, hitsSummary: Boolean(summary && hit && summary.contains(hit)),
+      hitTag: hit?.tagName, hitId: hit?.id, x, y,
+      title: summary?.querySelector('strong')?.textContent,
+      open: summary?.parentElement.open,
+    };
+  })()`;
+  /** Verify the native summary exposes the same state as its parent details element. */
+  const assertEfcExpansion = async expanded => {
+    await waitFor(`document.querySelector('${efcSummary}')?.parentElement.open === ${expanded}`);
+    const { result: { objectId } } = await cdp('Runtime.evaluate', {
+      expression: `document.querySelector('${efcSummary}')`,
+    });
+    try {
+      const { nodes: [summary] } = await cdp('Accessibility.getPartialAXTree', { objectId, fetchRelatives: false });
+      assert.equal(summary?.ignored, false, 'EFC summary is exposed in the accessibility tree');
+      assert.equal(summary.properties?.find(property => property.name === 'expanded')?.value.value, expanded,
+        'EFC accessibility expansion matches the DOM');
+    } finally {
+      await cdp('Runtime.releaseObject', { objectId });
+    }
+  };
   await responsive(dictionaryPath, 'resource-center-terminology');
   for (const scheme of ['light', 'dark']) {
     await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] });
@@ -288,19 +319,32 @@ try {
       await navigate(dictionaryPath);
       await evaluate(`document.querySelector('#dictionary-query').value = 'EfC'; document.querySelector('#dictionary-query').focus()`);
       await key('Enter', 13);
-      await waitFor(`location.search.includes('q=EfC') && document.querySelector('#resource-efc summary')`);
-      await evaluate(`document.querySelector('#resource-efc summary').focus()`);
-      await key('Enter', 13);
-      await waitFor(`document.querySelector('#resource-efc').open`);
-      const { result: { objectId } } = await cdp('Runtime.evaluate', {
-        expression: 'document.querySelector("#resource-efc summary")',
-      });
-      const { nodes } = await cdp('Accessibility.getPartialAXTree', { objectId });
-      assert.ok(nodes.some(node => node.properties?.some(property => property.name === 'expanded' && property.value.value)),
-        'The native disclosure exposes its expanded state');
-      await capture(`terminology-expanded-${scheme}-${width}`);
-      await evaluate(`document.querySelector('#resource-efc summary').click()`);
-      await waitFor(`!document.querySelector('#resource-efc').open`);
+      try {
+        // Fragment navigation can reset focus after the summary has appeared in the DOM.
+        await waitFor(`document.readyState === 'complete' && location.hash === '#dictionary-title' &&
+          document.querySelector('#dictionary-query')?.defaultValue === 'EfC' &&
+          document.querySelector('${efcSummary}')`);
+        await evaluate(`(() => {
+          const summary = document.querySelector('${efcSummary}');
+          summary.scrollIntoView({ block: 'center', behavior: 'instant' });
+          summary.focus({ preventScroll: true });
+        })()`);
+        const target = await evaluate(efcState);
+        assert.equal(target.title, 'Expected Family Contribution (EFC)');
+        assert.ok(target.focused && target.hitsSummary, 'EFC summary is focused and reachable');
+        assert.equal(target.open, false, 'EFC starts collapsed');
+        await key('Enter', 13);
+        await assertEfcExpansion(true);
+        await capture(`terminology-expanded-${scheme}-${width}`);
+        const clickTarget = await evaluate(efcState);
+        assert.ok(clickTarget.hitsSummary, 'EFC summary is visible and reachable before clicking');
+        await clickAt(clickTarget.x, clickTarget.y);
+        await assertEfcExpansion(false);
+      } catch (error) {
+        const state = await evaluate(efcState).catch(() => null);
+        console.error(`EFC disclosure (${scheme}, ${width}px): ${JSON.stringify(state)}`);
+        throw error;
+      }
       await navigate(dictionaryPath + '&q=hello');
       await evaluate(`document.querySelector('[name="dictionary"]').focus()`);
       await key('Enter', 13);
