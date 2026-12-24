@@ -23,6 +23,7 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        id: setup-python
         with:
           # Match the Render default for this service's creation date.
           python-version: '3.14.10'
@@ -45,8 +46,12 @@ jobs:
         run: node tools/flask_design_tokens.mjs --check
       - name: Run headless Chrome smoke tests with mocked providers
         timeout-minutes: 7
+        env:
+          PYTHON: ${{ steps.setup-python.outputs.python-path }}
         run: |
-          $env:PYTHON = (Get-Command python -CommandType Application).Source
+          if (-not $env:PYTHON -or -not (Test-Path -LiteralPath $env:PYTHON -PathType Leaf)) {
+            throw 'setup-python did not provide a valid Python executable for the browser tests.'
+          }
           node tools/check_flask_browser.mjs
 
   secret-scan:
