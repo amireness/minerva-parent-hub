@@ -88,7 +88,6 @@ def login():
     ready = configured()
     if ready and not g.cabinet_session:
         sessions().rotate({}, FLOW_SECONDS)
-    g.google_authorization_form = ready
     return render_template('google_login.html', title='Sign in with Google', configured=ready)
 
 
@@ -113,6 +112,7 @@ def connect():
 
 
 def begin(purpose):
+    """Finish the protected POST locally so form-action doesn't govern Google's redirect chain."""
     if not configured():
         return render_template('google_login.html', title='Google connection unavailable', configured=False), 503
     state, nonce, verifier = (secrets.token_urlsafe(32) for _ in range(3))
@@ -137,13 +137,14 @@ def begin(purpose):
     state, nonce, verifier = (flow[key] for key in ('state', 'nonce', 'verifier'))
     config = current_app.config
     scope = google.IDENTITY_SCOPE if purpose == 'identity' else f'{google.IDENTITY_SCOPE} {google.DRIVE_SCOPE}'
-    return redirect(google.AUTH_URL + '?' + urlencode({
+    authorization_url = google.AUTH_URL + '?' + urlencode({
         'client_id': config['GOOGLE_CLIENT_ID'], 'redirect_uri': config['GOOGLE_REDIRECT_URI'],
         'response_type': 'code', 'scope': scope, 'state': state, 'nonce': nonce,
         'code_challenge': base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).decode().rstrip('='),
         'code_challenge_method': 'S256', 'access_type': 'online', 'include_granted_scopes': 'false',
         'prompt': 'select_account' if purpose == 'identity' else 'consent select_account',
-    }))
+    })
+    return render_template('google_continue.html', authorization_url=authorization_url)
 
 
 @bp.get('/google/callback')

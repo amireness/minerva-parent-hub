@@ -54,12 +54,14 @@ try {
     const message = JSON.parse(event.data);
     if (message.method === 'Fetch.requestPaused') {
       const { request, requestId } = message.params;
-      mockAuthorizations++;
+      const consent = request.url.startsWith('https://consent.example.test/');
+      if (!consent) mockAuthorizations++;
       const params = new URL(request.url).searchParams;
       if (cancelMockConsent) params.set('cancel', '1');
       void cdp('Fetch.fulfillRequest', {
         requestId, responseCode: 302,
-        responseHeaders: [{ name: 'Location', value: origin + '/_mock/google?' + params }],
+        responseHeaders: [{ name: 'Location', value: (cancelMockConsent && !consent
+          ? 'https://consent.example.test/authorize?' : origin + '/_mock/google?') + params }],
       });
       return;
     }
@@ -127,7 +129,9 @@ try {
   };
   await cdp('Page.enable');
   await cdp('Runtime.enable');
-  await cdp('Fetch.enable', { patterns: [{ urlPattern: 'https://accounts.google.com/*' }] });
+  await cdp('Fetch.enable', { patterns: [
+    { urlPattern: 'https://accounts.google.com/*' }, { urlPattern: 'https://consent.example.test/*' },
+  ] });
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 900, deviceScaleFactor: 1, mobile: false });
   const responsive = async (page, name = page.slice(1).replaceAll('/', '-') || 'home') => {
     await navigate(page);
@@ -553,7 +557,11 @@ try {
   })()`);
   await waitFor(`!document.querySelector('[data-authorization-status]').hidden &&
     !document.querySelector('[data-google-authorization] button').disabled`, 16000);
-  await evaluate(`document.querySelector('[data-google-authorization]').requestSubmit()`);
+  await evaluate(`window.addEventListener('securitypolicyviolation', e => {
+    if (e.effectiveDirective === 'form-action') document.body.dataset.blocked = 'true';
+  }); document.querySelector('[data-google-authorization]').requestSubmit()`);
+  await waitFor(`document.body.dataset.blocked || location.pathname === '/auth/google/callback'`);
+  assert.equal(await evaluate(`document.body.dataset.blocked || ''`), '', 'CSP blocked provider redirect');
   await waitFor(`location.pathname === '/auth/google/callback' && document.body.innerText.includes('declined or restricted')`);
   assert.equal(mockAuthorizations, 1, 'Identity reached the intercepted Google origin in the same tab');
   await navigate('/auth/login');

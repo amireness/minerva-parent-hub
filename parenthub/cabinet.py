@@ -17,7 +17,6 @@ TITLE = 'My Financial Aid Records'
 
 
 def page(**context):
-    g.google_authorization_form = bool(context.get('connect'))
     return render_template('cabinet.html', title=TITLE, **context)
 
 

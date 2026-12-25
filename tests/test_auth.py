@@ -46,7 +46,8 @@ def test_https_oauth_start_preserves_same_origin_referrer_for_csrf(app, client):
     key = re.search(r'name="csrf_token" value="([^"]+)"', page.text)[1]
     response = client.post('/auth/google', base_url=base, data={'csrf_token': key},
                            headers={'Referer': base + '/auth/login'})
-    assert response.status_code == 302
-    assert response.location.startswith('https://accounts.google.com/')
+    assert response.status_code == 200
+    assert 'content="0;url=https://accounts.google.com/' in response.text
+    assert response.headers['Referrer-Policy'] == 'no-referrer'
     callback = client.get('/auth/google/callback?code=synthetic', base_url=base)
     assert callback.headers['Referrer-Policy'] == 'no-referrer'
