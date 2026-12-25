@@ -2,139 +2,171 @@
   "For international students": [
     {
       "label": "IEFA",
-      "url": "https://www.iefa.org/"
+      "url": "https://www.iefa.org/",
+      "kind": "Search platform"
     },
     {
       "label": "InternationalScholarships.com",
-      "url": "https://www.internationalscholarships.com/"
+      "url": "https://www.internationalscholarships.com/",
+      "kind": "Search platform"
     },
     {
       "label": "Funding for US Study (Institute of International Education)",
-      "url": "https://fundingusstudy.org/"
+      "url": "https://fundingusstudy.org/",
+      "kind": "Search platform"
     },
     {
       "label": "InternationalStudent.com",
-      "url": "https://www.internationalstudent.com/scholarships/"
+      "url": "https://www.internationalstudent.com/scholarships/",
+      "kind": "Search platform"
     },
     {
       "label": "Scholars4Dev",
-      "url": "https://www.scholars4dev.com/"
+      "url": "https://www.scholars4dev.com/",
+      "kind": "Search platform"
     },
     {
       "label": "WeMakeScholars",
-      "url": "https://www.wemakescholars.com/"
+      "url": "https://www.wemakescholars.com/",
+      "kind": "Search platform"
     },
     {
       "label": "IDP Hotcourses Abroad",
-      "url": "https://www.hotcoursesabroad.com/"
+      "url": "https://www.hotcoursesabroad.com/",
+      "kind": "Resource directory"
     },
     {
       "label": "ScholarshipsAds",
-      "url": "https://www.scholarshipsads.com/"
+      "url": "https://www.scholarshipsads.com/",
+      "kind": "Search platform"
     },
     {
       "label": "Scholarship Region",
-      "url": "https://www.scholarshipregion.com/"
+      "url": "https://www.scholarshipregion.com/",
+      "kind": "Search platform"
     },
     {
       "label": "Opportunity Desk",
-      "url": "https://opportunitydesk.org/"
+      "url": "https://opportunitydesk.org/",
+      "kind": "Resource directory"
     },
     {
       "label": "Youth Opportunities",
-      "url": "https://www.youthop.com/"
+      "url": "https://www.youthop.com/",
+      "kind": "Resource directory"
     },
     {
       "label": "Mladiinfo",
-      "url": "https://mladiinfo.eu/"
+      "url": "https://mladiinfo.eu/",
+      "kind": "Resource directory"
     }
   ],
   "Guides to paying for US study": [
     {
       "label": "EducationUSA (US Department of State)",
-      "url": "https://educationusa.state.gov/"
+      "url": "https://educationusa.state.gov/",
+      "kind": "Guide"
     },
     {
       "label": "NAFSA: Financial Aid for Undergraduate International Students",
-      "url": "https://www.nafsa.org/about/about-international-education/financial-aid-undergraduate-international-students"
+      "url": "https://www.nafsa.org/about/about-international-education/financial-aid-undergraduate-international-students",
+      "kind": "Guide"
     },
     {
       "label": "eduPASS",
-      "url": "https://www.edupass.org/"
+      "url": "https://www.edupass.org/",
+      "kind": "Guide"
     },
     {
       "label": "Study in the USA",
-      "url": "https://www.studyusa.com/en"
+      "url": "https://www.studyusa.com/en",
+      "kind": "Guide"
     }
   ],
   "By region": [
     {
       "label": "Opportunities for Africans",
-      "url": "https://www.opportunitiesforafricans.com/"
+      "url": "https://www.opportunitiesforafricans.com/",
+      "kind": "Resource directory"
     },
     {
       "label": "After School Africa",
-      "url": "https://www.afterschoolafrica.com/"
+      "url": "https://www.afterschoolafrica.com/",
+      "kind": "Resource directory"
     },
     {
       "label": "Buddy4Study (India)",
-      "url": "https://www.buddy4study.com/"
+      "url": "https://www.buddy4study.com/",
+      "kind": "Search platform"
     },
     {
       "label": "Becas y Convocatorias (Latin America)",
-      "url": "https://becasyconvocatorias.org/"
+      "url": "https://becasyconvocatorias.org/",
+      "kind": "Resource directory"
     },
     {
       "label": "ICETEX (Colombia)",
-      "url": "https://web.icetex.gov.co/portal"
+      "url": "https://web.icetex.gov.co/portal",
+      "kind": "Resource directory"
     },
     {
       "label": "Estudar Fora (Brazil)",
-      "url": "https://www.estudarfora.org.br/"
+      "url": "https://www.estudarfora.org.br/",
+      "kind": "Resource directory"
     }
   ],
   "US search sites (most awards need US citizenship)": [
     {
       "label": "Fastweb",
-      "url": "https://www.fastweb.com/"
+      "url": "https://www.fastweb.com/",
+      "kind": "Search platform"
     },
     {
       "label": "BigFuture Scholarship Search (College Board)",
-      "url": "https://bigfuture.collegeboard.org/scholarships"
+      "url": "https://bigfuture.collegeboard.org/scholarships",
+      "kind": "Search platform"
     },
     {
       "label": "Appily (formerly Cappex)",
-      "url": "https://www.appily.com/scholarships"
+      "url": "https://www.appily.com/scholarships",
+      "kind": "Search platform"
     },
     {
       "label": "Scholarships360",
-      "url": "https://scholarships360.org/"
+      "url": "https://scholarships360.org/",
+      "kind": "Search platform"
     },
     {
       "label": "Peterson's",
-      "url": "https://www.petersons.com/scholarship-search.aspx"
+      "url": "https://www.petersons.com/scholarship-search.aspx",
+      "kind": "Search platform"
     },
     {
       "label": "CollegeXpress",
-      "url": "https://www.collegexpress.com/scholarships/"
+      "url": "https://www.collegexpress.com/scholarships/",
+      "kind": "Search platform"
     },
     {
       "label": "Unigo",
-      "url": "https://www.unigo.com/scholarships"
+      "url": "https://www.unigo.com/scholarships",
+      "kind": "Search platform"
     },
     {
       "label": "Sallie",
-      "url": "https://www.sallie.com/scholarships"
+      "url": "https://www.sallie.com/scholarships",
+      "kind": "Search platform"
     }
   ],
   "In the US without citizenship": [
     {
       "label": "Immigrants Rising",
-      "url": "https://immigrantsrising.org/"
+      "url": "https://immigrantsrising.org/",
+      "kind": "Guide"
     },
     {
       "label": "MALDEF Scholarship Resource Guide",
-      "url": "https://www.maldef.org/resources/scholarship-resource-guide-2026-2027/"
+      "url": "https://www.maldef.org/resources/scholarship-resource-guide-2026-2027/",
+      "kind": "Guide"
     }
   ]
 }

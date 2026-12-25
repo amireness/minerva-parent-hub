@@ -43,7 +43,57 @@ def search_text(value):
     return re.sub(r'[^\w]+', ' ', normalize('NFKC', value).casefold().replace('_', ' '))
 
 
-def resource_center(query, country, category, catalog=CATALOG, *, entry_id=''):
+ATLAS_REVIEW = 'December 10, 2026'
+AWARDS = (
+    {
+        'label': 'Coca-Cola Scholars Program',
+        'url': 'https://www.coca-colascholarsfoundation.org/apply/',
+        'source': 'Coca-Cola Scholars Foundation',
+        'reviewed': 'December 25, 2026',
+        'group': 'United States',
+        'kind': 'Individual scholarship',
+        'amount': '$20,000',
+        'status': '2027 application closed',
+    },
+)
+SORT_OPTIONS = {'name': 'Name (A to Z)', 'reverse': 'Name (Z to A)',
+                'group': 'Category', 'kind': 'Resource type'}
+
+
+def scholarship_explorer(directory, words, group, kind, sort):
+    """Filter public rows without modifying the shared ATLAS records."""
+    previews = {title: (key, summary) for key, (title, summary) in FEATURED_FUNDING.items()}
+    rows = []
+    for category, links in directory.items():
+        # The original US heading includes a generalization about eligibility.
+        heading = category.split(' (')[0]
+        for link in links:
+            entry_id, summary = previews.get(link['label'], ('', ''))
+            rows.append(dict(entry_id=entry_id, summary=summary, label=link['label'], url=link['url'], kind=link['kind'],
+                             group=heading, source='ATLAS', reviewed=ATLAS_REVIEW))
+    rows.extend(award for award in AWARDS if safe_source(award))
+    groups = sorted({row['group'] for row in rows})
+    kinds = sorted({row['kind'] for row in rows})
+    group = group if group in groups else ''
+    kind = kind if kind in kinds else ''
+    sort = sort if sort in SORT_OPTIONS else 'name'
+    matches = []
+    for row in rows:
+        if (group and row['group'] != group) or (kind and row['kind'] != kind):
+            continue
+        fields = ('label', 'url', 'group', 'kind', 'source', 'summary')
+        text = search_text(' '.join(row.get(key, '') for key in fields))
+        if all(word in text for word in words):
+            matches.append(row)
+    field = sort if sort in ('group', 'kind') else 'label'
+    matches.sort(key=lambda row: (row[field].casefold(), row['label'].casefold()),
+                 reverse=sort == 'reverse')
+    return dict(rows=matches, groups=groups, kinds=kinds, sorts=SORT_OPTIONS,
+                group=group, kind=kind, sort=sort)
+
+
+def resource_center(query, country, category, catalog=CATALOG, *, entry_id='',
+                    group='', kind='', sort='name'):
     """Return searchable resource groups and a matching direct-entry view, if requested."""
     countries = catalog['countries']
     country = country if country in countries else ''
@@ -61,7 +111,7 @@ def resource_center(query, country, category, catalog=CATALOG, *, entry_id=''):
         funding_entries.append({
             'id': key, 'title': title, 'summary': summary, 'description': summary,
             'category': 'Scholarships and funding', 'sources': [key], 'destination': key,
-            'action': 'Visit resource', 'source_type': 'Unofficial ATLAS list checked December 10, 2026.',
+            'action': 'Visit resource', 'source_type': f'Unofficial ATLAS list checked {ATLAS_REVIEW}.',
             'limitations': 'Check citizenship, country, university, and program eligibility with each provider.',
         })
     groups = {}
@@ -90,17 +140,14 @@ def resource_center(query, country, category, catalog=CATALOG, *, entry_id=''):
         if entries:
             groups[key] = entries
     context = catalog['minerva_context']
-    matching_scholarships = {
-        group: matches for group, links in scholarships.items()
-        if (matches := [link for link in links if all(
-            word in search_text(f"{group} {link['label']} {link['url']}") for word in words
-        )])
-    }
+    if category != 'funding':
+        group = kind = sort = ''
+    explorer = scholarship_explorer(scholarships, words, group, kind, sort)
     return {
         'query': query, 'country': country, 'category': category, 'countries': countries,
         'categories': CATEGORIES, 'groups': groups, 'sources': sources,
         'minerva_context': context if context['source'] in sources else None,
         'featured': {key: entries_by_id[key] for key in catalog['featured'] if key in entries_by_id},
         'selected': entries_by_id.get(entry_id),
-        'scholarships': matching_scholarships,
+        'explorer': explorer,
     }

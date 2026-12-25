@@ -686,3 +686,36 @@ body:has(.resource-quick-view[open]) main { overflow: hidden; }
   .dictionary-row summary { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr) auto; }
   .dictionary-row summary::after { grid-column: 3; }
 }
+
+.scholarships {
+  display: block;
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.scholarships thead { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden; }
+.scholarships tbody, .scholarships tr, .scholarships td { display: block; }
+.scholarships tr { background: var(--color-surface); padding: var(--space-3); }
+.scholarships tbody tr:nth-child(odd) { background: color-mix(in srgb, skyblue 18%, var(--color-surface)); }
+.scholarships summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-block: var(--space-2); }
+.scholarships td:nth-child(3) span {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  margin-block: var(--space-1);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-card);
+}
+@media (min-width: 48rem) {
+  .resource-search:has(#scholarship-kind) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
+  .resource-search:has(#scholarship-kind) > div:first-of-type { grid-column: span 3; }
+  .resource-search:has(#scholarship-kind) button { grid-column: 1/-1; }
+  .scholarships { display: table; }
+  .scholarships thead { display: table-header-group; position: static; clip-path: none; width: auto; }
+  .scholarships tbody { display: table-row-group; }
+  .scholarships tr { display: table-row; }
+  .scholarships td, .scholarships th { display: table-cell; padding: var(--space-3); vertical-align: baseline; }
+  .scholarships th { background: var(--color-hero); color: var(--color-on-hero); }
+  .scholarships th:first-child { width: 37%; }
+  .scholarships td:last-child span { display: none; }
+}

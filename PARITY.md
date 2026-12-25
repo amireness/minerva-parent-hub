@@ -4,6 +4,7 @@
 
 | Capability | Web | iOS/iPadOS | macOS | tvOS | Android | Notes |
 |---|---|---|---|---|---|---|
+| Explore external scholarships | Local Flask | Deferred | Deferred | Deferred | Deferred | Public Resource Center, web scope only |
 | Sign in with Google and connect or disconnect Drive | Local prototype, OAuth mocked | Deferred | Deferred | Deferred | Deferred | Owner configuration and live verification pending |
 | Organize original and translation bundles by academic year | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | Owner-defined web scope |
 | Record reporting history and outcomes, compare years | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | See docs/GOOGLE-DRIVE-CABINET.md |

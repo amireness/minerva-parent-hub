@@ -184,17 +184,31 @@ def test_public_search_requires_no_database_storage(client, app):
             event.remove(engine, 'before_cursor_execute', record)
         assert not statements
         assert before == inspect(engine).get_table_names()
-def test_atlas_preview_and_full_list(client):
+def test_explorer_preserves_atlas_and_featured_links(client):
     from parenthub.financial_resources import SCHOLARSHIP_SOURCES, safe_source
 
     assert sum(len(links) for links in SCHOLARSHIP_SOURCES.values()) == 32
     assert all(safe_source(link) for links in SCHOLARSHIP_SOURCES.values() for link in links)
     response = client.get('/financial-aid?view=tools&category=funding')
     assert response.status_code == 200
-    assert 'See all 32 ATLAS resources' in response.text and 'December 10, 2026' in response.text
-    assert response.text.count('class="reference-card"') == 3
+    assert 'External Scholarship Explorer (33)' in response.text and 'December 10, 2026' in response.text
+    assert response.text.count('<summary>Fastweb</summary>') == 1
     assert all(link['url'] in response.text for group in SCHOLARSHIP_SOURCES.values() for link in group)
     search = client.get(URL + '&category=funding&q=Fastweb').text
-    assert 'Matching ATLAS resources' in search and 'https://www.fastweb.com/' in search
+    assert 'External Scholarship Explorer (1)' in search and 'https://www.fastweb.com/' in search
     detail = client.get('/financial-aid?view=tools&category=funding&entry=funding-us-study')
     assert detail.status_code == 200 and 'href="https://fundingusstudy.org/"' in detail.text
+
+
+def test_explorer_filters_and_award_evidence(client):
+    url = URL + '&category=funding'
+    sites = client.get(url + '&kind=Search+platform&group=US+search+sites&sort=reverse').text
+    assert sites.index('<summary>Unigo') < sites.index('<summary>Fastweb')
+    assert '$20,000' not in sites and '<summary>IEFA' not in sites
+    award = client.get(url + '&kind=Individual+scholarship&q=coca+cola').text
+    assert '2027 application closed' in award and '$20,000' in award
+    assert 'https://www.coca-colascholarsfoundation.org/apply/' in award
+    assert 'December 25, 2026' in award and '<summary>Fastweb' not in award
+    assert 'No matching scholarships' in client.get(url + '&kind=Guide&q=Fastweb').text
+    assert '<summary>Fastweb' in client.get(URL + '&q=fastweb').text
+    assert '<summary>Fastweb' in client.get(url + '&kind=bad&sort=bad&group=bad').text

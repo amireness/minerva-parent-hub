@@ -1,0 +1,33 @@
+<section aria-labelledby="explorer-title">
+  <h2 class="section-header" id="explorer-title">External Scholarship Explorer ({{ explorer.rows|length }})</h2>
+  <p class="caption">ATLAS is an unofficial directory. Confirm each listing and your eligibility with its provider.</p>
+  {% if explorer.rows %}
+  <table class="scholarships" aria-labelledby="explorer-title" role="table">
+    <thead role="rowgroup">
+      <tr role="row">{% for title in ['Resource', 'Type', 'Category', 'Last reviewed'] %}<th role="columnheader" scope="col">{{ title }}</th>{% endfor %}</tr>
+    </thead>
+    <tbody role="rowgroup">
+      {% for row in explorer.rows %}
+      <tr role="row">
+        <td role="cell">
+          <details{% if row.entry_id %} id="resource-{{ row.entry_id }}"{% endif %}>
+            <summary>{{ row.label }}</summary>
+            {% if row.summary %}<p>{{ row.summary }}</p>{% endif %}
+            {% if row.kind == 'Individual scholarship' %}
+            <p>{{ row.status }} · {{ row.amount }}</p>
+            {% endif %}
+            <p>Source: {{ row.source }}</p>
+            {{ external_link(row) }}
+          </details>
+        </td>
+        <td role="cell">{{ row.kind }}</td>
+        <td role="cell"><span class="caption">{{ row.group }}</span></td>
+        <td role="cell"><span class="caption">Last reviewed </span>{{ row.reviewed }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>No matching scholarships or resources. <a href="{{ aid_link('tools', category='funding') }}">Reset filters and search</a></p>
+  {% endif %}
+</section>

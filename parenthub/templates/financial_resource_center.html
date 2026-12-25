@@ -27,6 +27,7 @@
 {% endif %}
 {% endmacro %}
 
+{% set explorer = center.explorer %}
 {% set filtered = center.query or center.country or center.category %}
 <div class="financial-resource-center">
   <header class="resource-center-intro">
@@ -38,8 +39,21 @@
       {% if center.category %}<input type="hidden" name="category" value="{{ center.category }}">{% endif %}
       <div>
         <label for="resource-query">{{ {'funding': 'Search scholarships', 'documents': 'Search documents', 'terms': 'Search terminology', 'external': 'Search tools and examples'}.get(center.category, 'Search all categories') }}</label>
-        <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="Income certificate, allowance, translation" aria-describedby="resource-search-hint">
+        <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="{{ 'Name, category or provider' if center.category == 'funding' else 'Income certificate, allowance, translation' }}" aria-describedby="resource-search-hint">
       </div>
+      {% if center.category == 'funding' %}
+      {% for field, label, choices in [('group', 'Category', explorer.groups), ('kind', 'Resource type', explorer.kinds), ('sort', 'Sort by', explorer.sorts)] %}
+      <div>
+        <label for="scholarship-{{ field }}">{{ label }}</label>
+        <select id="scholarship-{{ field }}" name="{{ field }}">
+          {% if field != 'sort' %}<option value="">All</option>{% endif %}
+          {% for choice in choices %}
+          <option value="{{ choice }}"{% if explorer[field] == choice %} selected{% endif %}>{{ choices[choice] if field == 'sort' else choice }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+      {% else %}
       <div>
         <label for="resource-country">Document country</label>
         <select id="resource-country" name="country">
@@ -49,10 +63,11 @@
           {% endfor %}
         </select>
       </div>
+      {% endif %}
       <button type="submit">Search</button>
       <p class="caption" id="resource-search-hint">Search with general terms only.</p>
       {% if filtered %}
-      <a class="resource-clear" href="{{ aid_link('tools') }}">Clear search and filters</a>
+      <a class="resource-clear" href="{{ aid_link('tools', category='funding') if center.category == 'funding' else aid_link('tools') }}">Clear search and filters</a>
       {% endif %}
     </form>
     {% endif %}
@@ -92,13 +107,10 @@
     {% elif center.category == 'terms' %}
     {% include 'financial_dictionary.html' %}
     {% else %}
-    {% for key, entries in center.groups.items() if filtered %}
+    {% for key, entries in center.groups.items() if filtered and key != "funding" %}
     <section class="resource-group" aria-labelledby="resource-{{ key }}-heading">
       <h2 class="section-header" id="resource-{{ key }}-heading">{{ center.categories[key] }}</h2>
       {% if key == 'external' %}<p class="caption">Third-party services operate independently of Minerva.</p>{% endif %}
-      {% if key == 'funding' %}
-      <p>These third-party services come from ATLAS, an unofficial list. Check eligibility for your citizenship, country, university, and program. Use free lists and check with Minerva about how an outside award may affect your aid.</p>
-      {% endif %}
       <div class="resource-center-cards">
         {% for entry in entries %}
         {% set symbol = resource_icons.get(entry.category, resource_icons[key]) %}
@@ -119,24 +131,15 @@
       </div>
     </section>
     {% else %}
-    {% if filtered and not (center.scholarships and center.query and center.category in ('', 'funding')) %}
+    {% if filtered and center.category != 'funding' and not (explorer.rows and center.query and not center.category) %}
     <div class="panel">
       <p>No matching resources found. Try another term or browse the categories.</p>
       <p><a href="{{ aid_link('tools') }}">Clear search and filters</a></p>
     </div>
     {% endif %}
     {% endfor %}
-    {% if center.scholarships and (center.category == 'funding' or (center.query and not center.category)) %}
-      <details class="aid-term"{% if center.query %} open{% endif %}>
-        <summary>{{ 'Matching ATLAS resources' if center.query else 'See all 32 ATLAS resources' }}</summary>
-        <p class="caption">ATLAS is an unofficial directory, last checked December 10, 2026. Confirm each listing and your eligibility with its provider.</p>
-        {% for group, links in center.scholarships.items() %}
-        <h3 class="body-strong">{{ group }}</h3>
-        <ul class="plain-list">
-          {% for link in links %}<li>{{ external_link(link) }}</li>{% endfor %}
-        </ul>
-        {% endfor %}
-      </details>
+    {% if center.category == 'funding' or (explorer.rows and center.query and not center.category) %}
+      {% include 'scholarship_explorer.html' %}
     {% endif %}
     {% endif %}
   </section>

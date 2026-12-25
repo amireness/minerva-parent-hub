@@ -381,11 +381,87 @@ try {
   await responsive(centerPath + '&q=pension+allowance', 'resource-center-allowance');
   await responsive(centerPath + '&category=external', 'resource-center-external');
   await responsive(centerPath + '&category=funding', 'resource-center-scholarships');
-  await evaluate(`document.querySelector('#resource-results details summary').click()`);
-  assert.equal(await evaluate(`document.querySelectorAll('#resource-results details li a').length`), 32);
-  assert.equal(await evaluate(`document.querySelectorAll('#resource-results .resource-group').length`), 1);
-  await navigate(centerPath + '&category=funding&q=Fastweb');
-  assert.ok(await evaluate(`document.querySelector('#resource-results details[open] a[href="https://www.fastweb.com/"]')`));
+  await checkScholarshipExplorer();
+
+  async function checkScholarshipExplorer() {
+    const table = '#resource-results table.scholarships';
+    const rows = () => evaluate(`[...document.querySelectorAll('${table} tbody tr')].map(row => {
+      const [resource, kind, group, reviewed] = row.cells;
+      const details = resource.querySelector('details');
+      const link = details.querySelector('a');
+      return {
+        label: details.querySelector('summary').textContent.trim(),
+        kind: kind.textContent.trim(), group: group.textContent.trim(),
+        url: link.getAttribute('href'), reviewed: reviewed.textContent.trim(),
+        text: details.textContent, open: details.open,
+        safe: link.protocol === 'https:' && link.target === '_blank' &&
+          link.relList.contains('noopener') && link.relList.contains('noreferrer')
+      };
+    })`);
+    async function search({ q = '', group = '', kind = '', sort = 'name' }) {
+      // Wait for a new GET response even when the result count stays the same.
+      await evaluate(`(() => {
+        const form = document.querySelector('#resource-query').form;
+        for (const [name, value] of Object.entries(${JSON.stringify({ q, group, kind, sort })})) {
+          form.elements.namedItem(name).value = value;
+        }
+        window.explorerSubmitting = true;
+        form.querySelector('button[type=submit]').focus();
+      })()`);
+      await key('Enter', 13);
+      await waitFor(`!window.explorerSubmitting && document.readyState === 'complete' &&
+        document.querySelector('#explorer-title')`);
+      return rows();
+    }
+
+    const all = await rows();
+    const atlas = all.filter(row => row.text.includes('Source: ATLAS'));
+    const directory = JSON.parse(fs.readFileSync(path.join(root, 'parenthub/scholarship_sources.json'), 'utf8'));
+    const byLabel = (a, b) => a.label.localeCompare(b.label);
+    assert.equal(all.length, 33);
+    assert.equal(atlas.length, 32);
+    assert.deepEqual(atlas.map(({ label, kind, url }) => ({ label, kind, url })).sort(byLabel),
+      Object.values(directory).flat().sort(byLabel));
+    assert.ok(all.every(row => row.safe && !row.open), 'Safe links in initially collapsed disclosures');
+    assert.ok(atlas.every(row => row.reviewed.includes('December 10, 2026') && !row.text.includes('$20,000')));
+    const awards = all.filter(row => row.kind === 'Individual scholarship');
+    assert.equal(awards.length, 1);
+    assert.equal(awards[0].url, 'https://www.coca-colascholarsfoundation.org/apply/');
+    assert.match(awards[0].text, /Source: Coca-Cola Scholars Foundation/);
+    assert.match(awards[0].text, /2027 application closed.*\$20,000/);
+    assert.match(awards[0].reviewed, /December 25, 2026/);
+
+    const labels = results => results.map(row => row.label);
+    const alphabetical = labels(all).sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
+    assert.deepEqual(labels(all), alphabetical);
+    assert.deepEqual(labels(await search({ sort: 'reverse' })), alphabetical.reverse());
+    const us = await search({ group: 'US search sites' });
+    assert.equal(us.length, 8);
+    assert.ok(us.every(row => row.group === 'US search sites' && row.kind === 'Search platform'));
+    assert.deepEqual(await search({ kind: 'Individual scholarship' }), awards);
+    assert.deepEqual(await search({ kind: 'Guide', q: 'Fastweb' }), []);
+    assert.ok(await evaluate(`document.querySelector('#resource-results').innerText.includes('No matching scholarships')`));
+    assert.deepEqual(labels(await search({ q: 'fastWEB' })), ['Fastweb']);
+
+    for (const width of [375, 1280]) {
+      await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: false });
+      const stacked = await evaluate(`(() => {
+        const [first, second] = document.querySelector('${table} tbody tr').cells;
+        first.querySelector('summary').focus();
+        return second.getBoundingClientRect().top >= first.getBoundingClientRect().bottom;
+      })()`);
+      assert.equal(stacked, width === 375, `Scholarship cell layout at ${width}px`);
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('${table} details[open] a')?.getClientRects().length`);
+      await key('Tab', 9);
+      assert.equal(await evaluate('document.activeElement.href'), 'https://www.fastweb.com/');
+      assert.ok(await evaluate(`document.querySelector('main').scrollWidth <= document.querySelector('main').clientWidth`));
+      await key('Tab', 9, 8);
+      assert.ok(await evaluate(`document.activeElement.matches('${table} summary:focus-visible')`));
+      await key('Enter', 13);
+      await waitFor(`document.querySelector('${table} details:not([open])')`);
+    }
+  }
   await responsive(centerPath + '&q=xyzunmatched', 'resource-center-empty');
   await responsive('/financial-aid?view=translations', 'public-aid-translations');
   const quickViewTitle = `document.querySelector('#resource-quick-view-title')?.textContent`;
