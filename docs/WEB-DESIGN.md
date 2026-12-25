@@ -47,6 +47,10 @@ stationary and restore focus to the card on dismissal. Without JavaScript,
 serve the same details at the card's URL. Line up the Russian and
 English fields in the fictional Kazakhstan payslip example.
 
+The Scholarships category uses a striped table with native disclosures,
+stacked on small screens. Keep search platforms, guides, and individual
+awards distinct and show the source and review date for each.
+
 Terminology uses compact native disclosure rows in its Resource Center
 category. Search the local entries before offering a separate external
 lookup. Label external definitions and cite their source and license.

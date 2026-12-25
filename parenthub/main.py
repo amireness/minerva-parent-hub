@@ -90,6 +90,9 @@ def financial_aid():
             request.args.get('country', ''),
             request.args.get('category', ''),
             entry_id=request.args.get('entry', ''),
+            group=request.args.get('group', ''),
+            kind=request.args.get('kind', ''),
+            sort=request.args.get('sort', ''),
         )
         if request.args.get('entry') and not center['selected']:
             abort(404)
