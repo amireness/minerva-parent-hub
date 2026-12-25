@@ -93,7 +93,23 @@ try {
       }
       await pause(50);
     }
-    assert.fail(`Browser condition timed out: ${expression}`);
+    const state = await evaluate(`(() => {
+      const url = new URL(location.href);
+      for (const key of [...url.searchParams.keys()]) {
+        if (!['view', 'topic', 'category'].includes(key)) url.searchParams.set(key, '[redacted]');
+      }
+      const active = document.activeElement;
+      const dialog = document.querySelector('.resource-quick-view');
+      return {
+        url: url.href, readyState: document.readyState, width: innerWidth,
+        focus: active && [active.tagName, active.id, active.className, active.dataset.resource],
+        dialogOpen: dialog?.open, closeHandled: dialog?.closeHandled,
+        guideLink: document.querySelector('.financial-resource-center .aid-back')?.getAttribute('href'),
+        learningSection: document.querySelector('.aid-learning')?.id ?? null,
+        main: !!document.querySelector('main')
+      };
+    })()`).catch(error => ({ diagnosticError: error.message }));
+    assert.fail(`Browser condition timed out: ${expression}\n${JSON.stringify(state)}`);
   };
   const navigate = async pathname => {
     await cdp('Page.navigate', { url: origin + pathname });
@@ -145,7 +161,8 @@ try {
       ...(name === 'Enter' ? { text: '\r', unmodifiedText: '\r' } : {}) });
     await cdp('Input.dispatchKeyEvent', { type: 'keyUp', key: name, code: name, windowsVirtualKeyCode: code, modifiers });
   }
-  const tourTitle = title => waitFor(`document.querySelector('#family-tour').matches(':popover-open') &&
+  const tourTitle = title => waitFor(`document.readyState === 'complete' &&
+    document.querySelector('#family-tour')?.matches(':popover-open') &&
     document.querySelector('#tour-title').textContent === ${JSON.stringify(title)}`);
   const tourTarget = async () => {
     await key('Tab', 9, 8);
@@ -176,7 +193,9 @@ try {
       }
       await tourTitle('Choose an admissions question');
       await capture(`tour-admissions-${scheme}-${width}`);
+      await evaluate('window.__beforeTourReload = true');
       await cdp('Page.reload');
+      await waitFor(`!window.__beforeTourReload && document.readyState === 'complete'`);
       await tourTitle('Choose an admissions question');
       await tourTarget();
       await tourTitle('Open Financial Aid');
@@ -381,6 +400,18 @@ try {
       return box.top > 0 && box.left > 0 && box.right < innerWidth && box.bottom < innerHeight;
     })()`), 'Quick View fits inside the viewport');
   };
+  /** Wait for the app's queued close handler before moving focus again. */
+  async function dismissQuickView(action, expectedFocus) {
+    // Chrome can restore focus and clear open before dispatching close.
+    await evaluate(`(() => {
+      const dialog = document.querySelector('.resource-quick-view');
+      dialog.closeHandled = false;
+      dialog.addEventListener('close', () => { dialog.closeHandled = true; }, { once: true });
+    })()`);
+    await action();
+    await waitFor(`document.querySelector('.resource-quick-view:not([open])')?.closeHandled &&
+      document.activeElement.matches(${JSON.stringify(expectedFocus)})`);
+  }
   const centerScreenshot = async (name, scheme, width) => {
     const png = await cdp('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(path.join(out, `${name}-${scheme}-${width}.png`), Buffer.from(png.data, 'base64'));
@@ -426,8 +457,7 @@ try {
         assert.equal(await evaluate(`document.querySelector('.quick-view-close').getBoundingClientRect().top`), closeTop);
         assert.deepEqual(await snapshot(), filteredGrid);
       }
-      await key('Escape', 27);
-      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-kz-employment-certificate'`);
+      await dismissQuickView(() => key('Escape', 27), '#resource-kz-employment-certificate');
       assert.deepEqual(await snapshot(), filteredGrid);
       assert.ok(await evaluate(`document.querySelector('#resource-query').value === 'income certificate' &&
         document.querySelector('#resource-country').value === 'kz' &&
@@ -461,13 +491,11 @@ try {
       await key('Tab', 9);
       assert.ok(await evaluate(`document.activeElement.matches('.quick-view-action a[href="https://www.deepl.com/en/translator/files"][target="_blank"]') &&
         document.activeElement.relList.contains('noopener') && document.activeElement.relList.contains('noreferrer')`));
-      await clickAt(2, 2);
-      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-deepl'`);
+      await dismissQuickView(() => clickAt(2, 2), '#resource-deepl');
       assert.deepEqual(await snapshot(), externalGrid);
       await key('Enter', 13);
       await waitForQuickView('DeepL document translation');
-      await key('Enter', 13);
-      await waitFor(`!document.querySelector('dialog').open && document.activeElement.id === 'resource-deepl'`);
+      await dismissQuickView(() => key('Enter', 13), '#resource-deepl');
       await navigate(centerPath + '&q=xyzunmatched');
       assert.ok(await evaluate(`document.querySelector('#resource-results').textContent.includes('No matching resources found.')`));
       await evaluate(`document.querySelector('#resource-results a').focus()`);
@@ -483,11 +511,13 @@ try {
         await cdp('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 150, y: 490, deltaX: 0, deltaY: 580 });
         await waitFor(`document.querySelector('.resource-quick-view').scrollTop > 0`);
       }
-      await key('Escape', 27);
-      await waitFor(`!document.querySelector('dialog').open && document.activeElement.matches('.resource-shortcut[data-resource="allowance"]')`);
+      await dismissQuickView(() => key('Escape', 27), '.resource-shortcut[data-resource="allowance"]');
       await evaluate(`document.querySelector('.financial-resource-center a[href*="topic=understand"]').focus()`);
       await key('Enter', 13);
-      await waitFor(`document.readyState === 'complete' && document.querySelector('#learn-understand')`);
+      await waitFor(`location.pathname === '/financial-aid' &&
+        new URLSearchParams(location.search).get('view') === 'learn' &&
+        new URLSearchParams(location.search).get('topic') === 'understand' &&
+        document.readyState === 'complete' && !!document.querySelector('#learn-understand')`);
     }
   }
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -500,8 +530,7 @@ try {
     return getComputedStyle(dialog).transitionDuration === '0s' &&
       getComputedStyle(dialog, '::backdrop').transitionDuration === '0s';
   })()`));
-  await key('Escape', 27);
-  await waitFor(`!document.querySelector('dialog').open`);
+  await dismissQuickView(() => key('Escape', 27), '.resource-shortcut[data-resource="allowance"]');
   await navigate('/financial-aid?view=currency');
   await waitFor(`document.querySelector('#demo-converter:not([hidden])')`);
   await evaluate(`document.querySelector('#demo-amount').value = '90'; document.querySelector('#demo-convert').click()`);
