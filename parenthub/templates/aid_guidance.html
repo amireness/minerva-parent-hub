@@ -1,0 +1,62 @@
+{% if view == 'process' %}
+<div id="official-aid">
+  <div class="cabinet-grid">
+    <section>
+      <h2 class="section-header"><a href="https://cssprofile.collegeboard.org/">College Board CSS Profile</a></h2>
+      <p>Start here. Report your household finances in your home currency. Keep your CBFinAid ID for the Minerva questionnaire.</p>
+    </section>
+    <section>
+      <h2 class="section-header"><a href="https://www.minerva.edu/financial-aid-center/">Minerva Financial Aid Center</a></h2>
+      <p>Complete Minerva’s Financial Aid Questionnaire and upload requested income records, bank statements, and translations. Select the currency used in your records and regular transactions.</p>
+    </section>
+  </div>
+  <p>Minerva uses both forms to assess aid. Income and expenses can come up in both. Check that amounts and reporting periods agree where the questions ask for the same information.</p>
+  <p>Minerva uses OANDA rates and does not accept alternate rate comparisons for adjustments. If information differs or needs correction, <a href="mailto:newstudentaid@minerva.edu">ask Minerva Financial Aid</a> which form to update and how.</p>
+</div>
+{% else %}
+{% if view == 'glossary' %}
+    <div id="glossary">
+      <div id="term-search-controls" hidden>
+        <label for="term-search">Search financial terms</label>
+        <input id="term-search" type="search" aria-controls="aid-terms" autocomplete="off" maxlength="80">
+        <p id="term-search-result" class="caption" role="status"></p>
+      </div>
+      <div id="aid-terms">
+      {% for key, term, definition, example, relevance, aliases in guidance.terms %}
+      <details id="term-{{ key }}" class="aid-term" data-aliases="{{ aliases }}"{% if request.args.get('term') == key %} open{% endif %}>
+        <summary>{{ term }}</summary>
+        <p>{{ definition }}</p>
+        <p><strong>Example</strong> &middot; {{ example }}</p>
+        <p><strong>Why it matters</strong> &middot; {{ relevance }}</p>
+        {% if key == 'income' or key == 'deductions' or key == 'pension' %}
+        <p class="caption">Canada's T4 separates employment income, income tax withheld, and applicable CPP/QPP contributions. <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/tax-slips/understand-your-tax-slips/t4-slips/t4-statement-remuneration-paid.html" target="_blank" rel="noopener noreferrer">CRA guide to the T4</a></p>
+        {% elif key == 'accounts' %}
+        <p class="caption">In the UK, an everyday banking account is commonly called a current account. <a href="https://www.moneyhelper.org.uk/en/everyday-money/banking/current-account.html" target="_blank" rel="noopener noreferrer">MoneyHelper's current account guide</a></p>
+        {% endif %}
+      </details>
+      {% endfor %}
+      </div>
+      <p class="caption"><a href="https://www.consumerfinance.gov/consumer-tools/educator-tools/youth-financial-education/glossary/" target="_blank" rel="noopener noreferrer">CFPB financial glossary</a> &middot; Ask Minerva how to report a specific product or payment.</p>
+    </div>
+{% elif view == 'translations' %}
+    {% include 'aid_translation.html' %}
+{% elif view == 'currency' %}
+    <div id="currency">
+      <p id="demo-rate-note">Illustrative rates authored for the Family Hub demo on November 25, 2026. These fixed practice rates represent no market date. Use fictional amounts. Entries stay on this page.</p>
+      <p>For current or historical reference rates, see the <a href="https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html" target="_blank" rel="noopener noreferrer">European Central Bank's rate tables</a>. Estimates do not determine the amount to report on a financial aid form.</p>
+      <noscript><p>Enable JavaScript to try the calculator. The example below remains available.</p></noscript>
+      <div id="demo-converter" hidden>
+        <div class="converter-fields">
+          <div><label for="demo-amount">Example amount</label><input id="demo-amount" type="number" min="0" max="1000000000" step="any" value="100" inputmode="decimal" autocomplete="off" aria-describedby="demo-rate-note"></div>
+          <div><label for="demo-from">From</label><select id="demo-from"><option value="EUR">EUR</option><option value="USD">USD</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select></div>
+          <div><label for="demo-to">To</label><select id="demo-to"><option value="USD">USD</option><option value="EUR">EUR</option><option value="GBP">GBP</option><option value="CAD">CAD</option></select></div>
+        </div>
+        <button id="demo-convert" type="button" class="button-secondary">Convert example</button>
+        <p id="demo-result" role="status"></p>
+      </div>
+      <p>Currency conversion changes units. Eligibility and award amounts follow Minerva's process. The <a href="https://cssprofile.collegeboard.org/help-center/do-i-complete-css-profile-my-home-countrys-currency" target="_blank" rel="noopener noreferrer">College Board says to report your home currency in the CSS Profile</a>. Ask Minerva about its separate forms.</p>
+      <p>Minerva uses OANDA rates and does not accept alternate rate comparisons for adjustments. Use the converter for general practice only. Follow the currency instructions in each application.</p>
+      <p><strong>Example payslip</strong> &middot; 2,000 EUR gross − 200 EUR tax − 150 EUR retirement contribution = 1,650 EUR net, assuming these are the only deductions. The original example lists the three lines separately.</p>
+    </div>
+{% endif %}
+{% endif %}

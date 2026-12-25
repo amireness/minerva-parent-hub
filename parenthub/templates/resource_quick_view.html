@@ -1,0 +1,96 @@
+{% from 'icons.html' import icon %}
+{% macro external_link(source, label=none, action=false) %}
+<a{% if action %} class="button"{% endif %} href="{{ source.url }}" target="_blank" rel="noopener noreferrer">{{ label or source.label }} <span class="{{ 'quick-view-new-tab' if action else 'caption' }}">(opens in a new tab)</span></a>
+{% endmacro %}
+
+{% macro details(group, entry, center, symbol) %}
+<div class="quick-view-layout">
+  <div class="quick-view-overview">
+    <span class="resource-icon">{{ icon(symbol) }}</span>
+    <div>
+      <p class="caption">{{ center.countries[entry.country] if group == 'documents' else entry.category or 'Terminology' }}</p>
+      <p>{{ entry.summary }}</p>
+    </div>
+  </div>
+  <div class="quick-view-detail">
+    {% if group == 'documents' %}
+    <section>
+      <h3>Document name</h3>
+      <p lang="{{ entry.language }}">{{ entry.original_name }}</p>
+      <p class="caption">{{ entry.language_name }} · {{ entry.category }}</p>
+    </section>
+    <section>
+      <h3>Purpose and issuing authority</h3>
+      <p>{{ entry.description }}</p>
+      <p>{{ entry.issuer }}</p>
+    </section>
+    <section>
+      <h3>Typical information</h3>
+      <ul class="plain-list">
+        {% for field in entry.contents %}<li>{{ field }}</li>{% endfor %}
+      </ul>
+    </section>
+    <section>
+      <h3>Terminology and distinctions</h3>
+      <p>{{ entry.terminology }}</p>
+      <p>{{ entry.ambiguity }}</p>
+    </section>
+    <section class="reference-confirm">
+      <h3>Confirm with Minerva Financial Aid</h3>
+      <p>{{ entry.confirm }}</p>
+    </section>
+    <p class="caption">{{ entry.verification_status }} · Checked <time datetime="{{ entry.verified_on }}">{{ entry.verified_on }}</time></p>
+    {% elif group == 'terms' %}
+    <section class="quick-view-definition">
+      <h3>Definition</h3>
+      <p>{{ entry.description }}</p>
+    </section>
+    {% if entry.examples %}
+    <section>
+      <h3>Possible meanings</h3>
+      <ul class="plain-list">
+        {% for example in entry.examples %}<li>{{ example }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+    {% if entry.note %}
+    <section>
+      <h3>Important distinction</h3>
+      <p>{{ entry.note }}</p>
+    </section>
+    {% endif %}
+    {% else %}
+    <section>
+      <h3>What it does</h3>
+      <p>{{ entry.description }}</p>
+    </section>
+    {% if entry.use %}
+    <section>
+      <h3>When to use it</h3>
+      <p>{{ entry.use }}</p>
+    </section>
+    {% endif %}
+    {% if entry.limitations or entry.privacy %}
+    <section>
+      <h3>Limitations and privacy</h3>
+      {% if entry.limitations %}<p>{{ entry.limitations }}</p>{% endif %}
+      {% if entry.privacy %}<p>{{ entry.privacy }}</p>{% endif %}
+    </section>
+    {% endif %}
+    <div class="quick-view-action">
+      {{ external_link(center.sources[entry.destination], entry.action, action=true) }}
+      {% if entry.source_type %}<p class="caption">{{ entry.source_type }}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% set references = entry.sources | reject('equalto', entry.destination | default(none)) | list %}
+    {% if references %}
+    <section>
+      <h3>Sources and further reading</h3>
+      <ul class="reference-sources" role="list">
+        {% for source in references %}<li>{{ external_link(center.sources[source]) }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+</div>
+{% endmacro %}

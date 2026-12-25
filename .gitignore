@@ -48,8 +48,51 @@ node_modules/
 # Environment / secrets
 .env
 .env.local
+.env.*
+!.env.example
+.venv/
+.pytest_cache/
+pytest-of-*/
+test-results/
+playwright-report/
+blob-report/
+htmlcov/
+.coverage
+.coverage.*
+instance/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.sqlite3-journal
+*.db-wal
+*.db-shm
+*.db-journal
 *.key
+*.pem
+*.pfx
+*.p8
+*.crt
+*.cer
+*.der
+id_rsa
+id_ed25519
 credentials.json
+client_secret.json
+client_secret_*.json
+service-account.json
+service-account-*.json
+service_account.json
+service_account_*.json
+*-firebase-adminsdk-*.json
+application_default_credentials.json
+/.aws/
+/.netrc
+/_netrc
 
 # Android — Gradle wrapper jar is committed via android/.gitignore exception;
 # everything else is generated. Per-module .gitignore in android/ owns the

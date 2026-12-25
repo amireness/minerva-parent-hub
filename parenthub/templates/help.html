@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="support-layout">
+  <section class="guide-section" aria-labelledby="official-help">
+    <h2 id="official-help" class="section-header">Official Minerva help</h2>
+    <ul class="support-links" role="list">
+      <li><a href="https://www.minerva.edu/faqs/" target="_blank" rel="noopener noreferrer">Frequently asked questions</a></li>
+      <li><a href="mailto:admissions@minerva.edu">Contact Admissions</a><span class="caption">admissions@minerva.edu</span></li>
+      <li><a href="mailto:newstudentaid@minerva.edu">Contact Financial Aid</a><span class="caption">newstudentaid@minerva.edu</span></li>
+    </ul>
+  </section>
+  <section class="guide-section" aria-labelledby="hub-help">
+    <h2 id="hub-help" class="section-header">Family Hub</h2>
+    <ul class="support-links" role="list">
+      <li><a href="{{ url_for('main.resources') }}">Official resources</a></li>
+      <li><a href="{{ url_for('main.guide') }}">Admissions guidance</a></li>
+    </ul>
+    <details class="aid-term">
+      <summary>Fictional cabinet example</summary>
+      <p>2027–2028 · Sample income statement · Original and English translation</p>
+      <p>In My Records, choose an academic year and use Add document to attach both versions to one bundle. When you have two years, use Compare with previous year.</p>
+    </details>
+  </section>
+</div>
+{% endblock %}

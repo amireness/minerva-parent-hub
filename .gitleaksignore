@@ -1,0 +1,12 @@
+# Reviewed documentation examples from the inherited template commit.
+# AdAttributionKit public signature-verification keys.
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/adattributionkit/references/adattributionkit-patterns.md:generic-api-key:92
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/adattributionkit/references/adattributionkit-patterns.md:generic-api-key:94
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/adattributionkit/references/adattributionkit-patterns.md:generic-api-key:96
+# Security guidance identifiers, placeholders, and PEM header examples.
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/compliance-owasp-mapping.md:generic-api-key:36
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/common-anti-patterns.md:generic-api-key:91
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/secure-enclave.md:generic-api-key:422
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/credential-storage-patterns.md:generic-api-key:39
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/credential-storage-patterns.md:generic-api-key:40
+36ec4a2957092fea7e5d6abd9dda265b1597abbc:.claude/skills/swift-security/references/cryptokit-public-key.md:private-key:324

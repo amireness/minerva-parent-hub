@@ -1,0 +1,11 @@
+{% from 'icons.html' import icon %}
+{% macro question_index(items, label) %}
+<nav class="question-index" aria-label="{{ label }} questions" data-tour-questions>
+  <h2 class="section-header">Browse questions</h2>
+  <ul role="list">
+    {% for question, href in items %}
+    <li><a href="{{ href }}"><span>{{ question }}</span>{{ icon('arrow') }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% endmacro %}

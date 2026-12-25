@@ -1,0 +1,32 @@
+<div id="translations">
+  <div class="translation-intro">
+    <p class="caption">Kazakhstan · Russian · Fictional example</p>
+    <h2 class="section-header">Read a payslip line by line</h2>
+    <p>Compare the headings, reporting period, and amounts across each row.</p>
+  </div>
+  <table class="translation-example" aria-label="Fictional Russian payslip with paired English fields">
+    <thead>
+      <tr>
+        <th scope="col">Fictional original excerpt</th>
+        <th scope="col">Illustrative English translation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in examples.translation_sample %}
+      <tr>
+        <th scope="row"><span class="caption translation-field">{{ row.field }}</span><span lang="ru">{{ row.original }}</span></th>
+        <td><details class="document-annotation"><summary>{{ row.english }}</summary><p class="caption">{{ row.note }}</p></details></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <details class="aid-term"><summary>Document owner and reporting dates</summary><p>Keep the account holder or employee name and the reporting dates visible on real documents. This fictional excerpt omits the owner’s name. Use the reporting period and currency above to tell which amounts you are comparing.</p></details>
+  <details class="aid-term"><summary>What if a bank statement has a large transaction?</summary><p>The July 2026 handbook asks families to highlight employment income and explain unusually large transactions or expenses in bank statements. Keep the original and any English translation together.</p></details>
+  <p class="caption">The amounts and deductions are simplified for illustration. Layouts and wording vary by employer.</p>
+  <details class="translation-notes">
+    <summary>What to check on your own document</summary>
+    <p>Keep the original title, issuer, period, currency, and amounts together. When a financial term is ambiguous, keep the original wording alongside your explanation.</p>
+    <p>Ask Minerva Financial Aid which pages it needs and whether it requires a certified translation.</p>
+  </details>
+  <p class="caption"><a href="https://old.adilet.zan.kz/rus/docs/K1500000414" target="_blank" rel="noopener noreferrer">Kazakhstan Labor Code, Article 113 (Russian)</a> describes pay components, deductions, and the amount payable.</p>
+</div>

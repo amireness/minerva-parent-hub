@@ -1,4 +1,24 @@
-# Minerva Parent Hub: Cross-Platform Feature Parity
+# Minerva Family Hub: Cross-Platform Feature Parity
+
+## Local Flask application
+
+| Capability | Web | iOS/iPadOS | macOS | tvOS | Android | Notes |
+|---|---|---|---|---|---|---|
+| Sign in with Google and connect or disconnect Drive | Local prototype, OAuth mocked | Deferred | Deferred | Deferred | Deferred | Owner configuration and live verification pending |
+| Organize original and translation bundles by academic year | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | Owner-defined web scope |
+| Record reporting history and outcomes, compare years | Local prototype, Drive mocked | Deferred | Deferred | Deferred | Deferred | See docs/GOOGLE-DRIVE-CABINET.md |
+| Read Admissions, Financial Aid, and official deadlines | Local Flask and preserved static guide | Out of scope | Out of scope | Out of scope | Out of scope | Public guides and verified calendar exports |
+| Search public resources and open Resource Center Quick Views | Local Flask | Out of scope | Out of scope | Out of scope | Out of scope | Owner-defined web scope |
+| Unlink attachments or move eligible uploads to Drive trash | Local Flask, Drive mocked | ⏳ | ⏳ | ⏳ | ⏳ | Native cabinets await platform scope. Existing Drive folders keep their identity. |
+| Browse scholarships and use optional contextual help or tour | Local Flask | ⏳ | ⏳ | ⏳ | ⏳ | Winter iteration is web-only. Native guide work awaits platform scope. |
+| Browse guide questions and explore cost and aid examples | Local Flask | ⏳ | ⏳ | ⏳ | ⏳ | Question indexes and interactive breakdowns are part of the Flask redesign. Native guides await platform scope. |
+| Explore costs, aid, arrival expenses, and sample documents or follow a cross-route tour | Local Flask | ⏳ | ⏳ | ⏳ | ⏳ | Interactive release candidate on the web. Native guides await platform scope. |
+| Search and expand financial terminology | Local Flask | ⏳ | ⏳ | ⏳ | ⏳ | Local, source-linked dictionary with optional external lookup. Native guides await platform scope. |
+
+Invitation sign-in, synthetic applicant status, and private Planning have
+been retired from Flask. The records remain in legacy SQLite tables.
+The inherited matrices below describe the preserved static Hub and
+template scaffolds.
 
 ## Hub prototype status — 2026-11-04
 

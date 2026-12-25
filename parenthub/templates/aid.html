@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% set titles = {'learn': 'Financial Aid', 'tools': 'Financial Aid Resource Center',
+  'documents': 'Financial document guidance', 'process': 'Where each application goes',
+  'glossary': 'Financial aid glossary', 'translations': 'Translation examples', 'currency': 'Practice currency conversion', 'cost': 'Where does the money go?', 'arrival': 'Planning your arrival in San Francisco', 'decision': 'How do I review my aid decision?'} %}
+{% set title = titles[view] %}
+{% set workspace = view in ('learn', 'tools') %}
+{% set aid_index = view == 'learn' and not request.args.get('topic') %}
+{% block page_heading %}
+{% if not workspace %}
+<div class="page-heading aid-page-heading">
+  {% if view in ('cost', 'arrival', 'decision', 'process') %}
+  <a class="topic-return" href="{{ url_for('main.financial_aid') }}">Financial Aid topics</a>
+  {% else %}
+  <a class="aid-back" href="{{ aid_link('tools') }}">Back to Useful Tools</a>
+  {% endif %}
+  <h1 class="view-heading">{{ title }}</h1>
+</div>
+{% endif %}
+{% endblock %}
+{% block content %}
+{% if workspace %}
+  {% from 'learning_topics.html' import question_index %}
+  {% if aid_index %}
+  <header class="guide-index-heading"><h1 class="view-heading">Financial Aid</h1></header>
+  {{ question_index([
+    ('What is financial aid?', aid_link('learn', topic='understand')),
+    ('Where does the money go?', aid_link('cost')),
+    ('What documents do I need?', aid_link('learn', topic='role', _anchor='document-checklist-title')),
+    ('What happens after I submit?', aid_link('learn', topic='forms', follow_up=1, _anchor='after-submission')),
+    ('How do CSS Profile and Minerva’s application differ?', aid_link('process')),
+    ('How do loans, work-study, and family contribution work?', aid_link('learn', topic='offer')),
+    ('How do I review my aid decision?', aid_link('decision')),
+    ('Financial Aid Resource Center', aid_link('tools'))
+  ], 'Financial Aid') }}
+  <div data-aid-entry></div>
+  {% elif view == 'learn' %}
+  <div class="focused-guide">
+    <a class="topic-return" href="{{ url_for('main.financial_aid') }}">Financial Aid topics</a>
+    {% include 'aid_learning.html' %}
+  </div>
+  {% else %}
+    {% include 'financial_resource_center.html' %}
+  {% endif %}
+{% elif view in ('cost', 'arrival', 'decision') %}
+  {% include 'aid_exploration.html' %}
+{% elif view == 'documents' %}
+  {% include 'aid_documents.html' %}
+{% else %}
+<div class="aid-flow">
+  <section class="guide-section aid-focus{% if view in ('glossary', 'translations', 'currency') %} aid-reference-page{% endif %}" aria-label="{{ title }}">
+    {% include 'aid_guidance.html' %}
+    {% if view == 'process' %}
+    <p><a href="{{ aid_link('learn', topic='forms') }}">Official forms and deadlines</a></p>
+    <p><a href="{{ url_for('main.financial_aid') }}">All financial aid questions</a></p>
+    {% endif %}
+  </section>
+</div>
+{% endif %}
+<script src="{{ url_for('static', filename='aid-guidance.js') }}" defer></script>
+<script src="{{ url_for('static', filename='aid-exploration.js') }}" defer></script>
+{% endblock %}

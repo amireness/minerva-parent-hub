@@ -1,0 +1,18 @@
+<ul class="aid-file-list" role="list">
+{% for module in examples.documents %}
+<li class="aid-file" id="{{ module.key }}">
+  <div class="aid-file-row">
+    <svg class="aid-file-icon" aria-hidden="true" width="24" height="28" viewBox="0 0 24 28" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M4 1.5h10l6 6V26H4zM14 1.5v6h6M8 14h8m-8 5h8"/>
+    </svg>
+    <div class="aid-file-label">
+      <h3>{{ module.title }}</h3>
+      <details class="aid-category-details">
+        <summary>Category details</summary>
+        <p class="caption">{{ module.examples }}</p>
+      </details>
+    </div>
+  </div>
+</li>
+{% endfor %}
+</ul>

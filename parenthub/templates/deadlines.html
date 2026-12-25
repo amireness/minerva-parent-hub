@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if events %}
+<div class="deadline-events">
+  {% for deadline in events %}{% include 'deadline_feature.html' %}{% endfor %}
+</div>
+{% endif %}
+<section id="published-rounds" class="published-rounds" aria-labelledby="published-heading">
+  <h2 id="published-heading" class="section-header">Published dates by round</h2>
+  <p>Official tables omit calendar years. Confirm your intake and cutoff time with Minerva.
+    {% if not events %}<a href="{{ admissions_url }}" target="_blank" rel="noopener noreferrer">Minerva source</a>{% endif %}
+  </p>
+  <div class="published-list">
+    {% for deadline in deadlines %}
+    <article class="published-round">
+      <h3 class="section-header">{{ deadline.round_name }}</h3>
+      <dl class="deadline-dates">
+        <div><dt>Admissions</dt><dd>{{ deadline.admissions }}</dd></div>
+        <div><dt>Financial aid</dt><dd>{{ deadline.financial_aid }}</dd></div>
+      </dl>
+      <p class="caption"><a href="{{ deadline.resource.url }}" target="_blank" rel="noopener noreferrer">Official source</a> &middot; Last verified {{ deadline.resource.last_verified }}</p>
+    </article>
+    {% else %}
+    <p>Check Minerva for the current published dates.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

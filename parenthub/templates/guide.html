@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% from 'learning_topics.html' import question_index %}
+{% set topic = topics[topic_index] %}
+{% block page_heading %}{% endblock %}
+{% block content %}
+{% set topic_links = [] %}
+{% for item in topics %}{% set _ = topic_links.append(url_for('main.guide', topic=item.key)) %}{% endfor %}
+{% set links = {
+  'apply': 'https://www.minerva.edu/apply/',
+  'admissions': 'https://www.minerva.edu/undergraduate/admissions/',
+  'faq': 'https://www.minerva.edu/faqs/',
+  'counselors': 'https://www.minerva.edu/blog/application-advice-a-guide-for-minervas-transcripts-school-requirements-for-counselors-school-officials/',
+  'help': url_for('main.help_center'),
+  'school': url_for('main.guide', topic='school'),
+  'financial_aid': url_for('main.financial_aid'),
+  'deadlines': url_for('main.deadlines')
+} %}
+{% if not request.args.get('topic') %}
+{% set questions = [] %}
+{% for item in topics %}{% set _ = questions.append((item.heading, topic_links[loop.index0])) %}{% endfor %}
+<header class="guide-index-heading"><h1 class="view-heading">Admissions</h1></header>
+{{ question_index(questions, 'Admissions') }}
+{% else %}
+<div class="focused-guide">
+  <a class="topic-return" href="{{ url_for('main.guide') }}">Admissions topics</a>
+  <section class="panel aid-focus aid-learning" id="admissions-{{ topic.key }}" aria-labelledby="admissions-title" data-admissions-guide>
+    <h1 class="view-heading" id="admissions-title">{{ topic.heading }}</h1>
+    {% if topic.summary %}<p>{{ topic.summary }}</p>{% endif %}
+    {% set list_tag = 'ol' if topic.sequence else 'ul' %}
+    <{{ list_tag }} class="aid-learning-points" role="list">
+      {% for label, detail in topic.cards %}
+      <li><h2 class="section-header">{{ label }}</h2><p>{{ detail }}</p></li>
+      {% endfor %}
+    </{{ list_tag }}>
+    <nav class="aid-secondary" aria-label="Topic resources">
+      {% for key, label in topic.links %}
+      <a href="{{ links[key] }}"{% if links[key].startswith('https://') %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+</div>
+{% endif %}
+{% if not request.args.get('topic') %}
+<script src="{{ url_for('static', filename='admissions-guidance.js') }}" defer></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block content %}
+<section class="panel account-panel" aria-labelledby="account-invitations">
+  <h2 id="account-invitations" class="section-header">Applicant invitations</h2>
+  <p>Link a demo applicant with the code issued to <strong>{{ current_user.email }}</strong>.</p>
+  {% include 'invitation_form.html' %}
+</section>
+{% endblock %}

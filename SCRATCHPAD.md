@@ -1,4 +1,4 @@
-# Project Scratchpad: Minerva Parent Hub
+# Project Scratchpad: Minerva Family Hub
 
 > Active working notes, loaded into every session, so keep it small.
 > Keep only the two most recent session-log entries; roll older ones
@@ -16,27 +16,39 @@
 
 ## Current state
 
-- **Status**: Pages release 1.0.1 published and browser-verified.
-- **Active milestone**: M1, parent admissions guide. Stage 00 validation remains open.
-- **Last session**: 2026-11-04.
-- **Owner's aim**: Help parents, especially of applicants aged 16 or 17,
-  participate appropriately in admissions without the applicant account.
+- **Design conformance (2026-12-12)**: The approved handoff supersedes
+  the duplicate guide navigation and footer tour. The local candidate
+  uses focused question routes and a tour driven by the highlighted
+  controls. See docs/FINAL-DESIGN-CONFORMANCE.md for release gates.
+
+- **Published state**: Static Pages release 1.0.1 and the Render demo
+  remain as published.
+- **Local cabinet**: Google OpenID Connect replaces invitations and
+  passwords. Drive consent opens a personal cabinet with year-based
+  bundles, reporting history, outcomes, and comparison. Public guides,
+  the Resource Center, and deadlines retain public access. Legacy SQLite
+  tables remain intact.
+- **Owner feedback (2026-11-11)**: The first UI was too plain, text-heavy,
+  narrow, and difficult to navigate. **Why:** The parent workspace should
+  be intuitive and professional, with official facts kept separate from
+  private planning. See docs/WEB-DESIGN.md and Decision 057.
 - **Owner clarification (2026-11-04)**: Do not suggest Minerva lacks parent
   resources. **Why:** Its Parents & Families page already covers general
-  information and links to admissions; the question is participation in
-  admissions itself, including the parent's own steps.
-- **Evidence**: Owner framing and official public sources; no supplied log,
-  critique, named interviewees, conversations, or user testing.
-- **Notes**: `docs/STAGE-00.md`, `docs/STAGE-01.md`, and `docs/MINERVA-SOURCES.md`.
-- **Next actions**: Owner reviews the why and boundary; completes the log,
-  candidate tests, critique and two conversations; revises and posts the
-  problem; confirms deadline and parent-role questions with Admissions.
-  Gather phone and parent feedback at https://amireness.github.io/minerva-parent-hub/.
-- **Platform scope**: Week 1 web only; later platform choices undecided.
-  Native scaffolds stay untouched. The inherited setup checklist below
-  is not authorization to build native apps now.
-- **Verification**: Official sources rechecked; headless Edge branches, widths, offline and no-JavaScript checked.
-  See docs/STAGE-01.md for evidence and the CRLF-only token-check failure.
+  information and links to admissions. The open question concerns the
+  parent's own admissions steps.
+- **Open content limits**: Official deadlines omit years. Parent access,
+  consent duties, and separate financial submission remain unconfirmed.
+- **Winter UX feedback (2026-12-12)**: The owner asked for a charcoal-first,
+  question-led tool and removed the inline question-mark block. **Why:**
+  People should find their own answers, distinguish billed costs from
+  personal spending, and explore the tour on demand.
+- **Winter iteration (2026-12-12)**: Family Hub changes are local. See
+  the Financial Aid source registry and Drive cabinet diagnostics. The
+  records workspace uses the existing Google Drive folder and manifest.
+- **Next**: Owner review with fictional files and designated OAuth test
+  accounts. Live provider testing, privacy and security review, and real
+  parent feedback remain open. See docs/GOOGLE-DRIVE-CABINET.md.
+
 ---
 
 ## Milestones
@@ -150,6 +162,9 @@ the entry retire when circumstances change).
 | Idea | Why declined | Revisit when |
 |---|---|---|
 | Separate parent financial aid submission | Owner excluded it from Week 1; confidentiality unconfirmed | Owner authorizes later exploration and Minerva confirms the workflow |
+| Google Sign-In, student-managed invitations, and revocation controls | First iteration uses existing authentication and local development issuance | Owner scopes a later iteration |
+| Official application integration | Owner limited this iteration to synthetic data | Owner explicitly authorizes a separate scope |
+| Embedded document viewer, event calendar, forced onboarding | The winter scope keeps authorized Drive links, the official events link, and optional help | Owner requests a separate scope |
 
 ---
 
@@ -158,51 +173,13 @@ the entry retire when circumstances change).
 <!-- Append-only. Format: state found → work done → state left.
      Keep entries short: one paragraph per session. -->
 
-**2026-11-04: Minerva Parent Hub Stage 00.** Found: uncustomized template
-without project-specific problem evidence. Done: documented the owner's
-person, problem, wish, privacy boundary, five provisional framings and ten
-tests; official source findings and unsent Admissions questions; the three
-idea questions, case against the idea, and one proposed activity. Updated
-AGENTS.md and Decision 054. Archived the oldest template session word for
-word in docs/SESSION-LOG.md. Left: Stage 00 not yet complete; owner review,
-log, critique, two conversations, revised statement and cohort post remain.
-No website code, builds, tests, installs, deployment, or messages to
-Admissions. Public research is not user validation.
+**2026-12-12: Winter UX redesign.** Found: the owner wanted clearer guide
+entry points and a tour tied to actual controls. Done: added question
+indexes, a spotlight tour, and separate views of charges and personal
+costs. Left: real-family observation and live hosted checks remain open.
 
-**Same-day clarification:** Found: the initial framing emphasized access
-to information. Reviewed the official Parents & Families page in detail
-and compared its coverage with the proposal. Updated the Stage 00 note,
-source note, AGENTS.md, and Decision 054 to focus on parent participation
-in admissions. Saved the owner's correction and why above. Left: existing
-parent workflows, minor-specific steps, and confidential submission remain
-unconfirmed; no website changes or messages to Admissions.
-
-**2026-11-04: Stage 01 local prototype.** Found: documented parent
-participation problem with Stage 00 validation still open. Done: built
-the owner-authorized age-group guide, source-derived admissions and aid
-steps, explicit confirmation questions, official links and optional
-Admissions email action. Added a loopback-only Node preview server.
-Updated README, AGENTS, parity and stage/source notes and Decision 055.
-Checked the actual page in headless Edge and inspected screenshots.
-Left: local review at http://127.0.0.1:8080; no commit, deployment, private
-data, uploads or submissions. Interviews, phone feedback and Admissions
-confirmation remain. Standard token drift check finds only line endings;
-no token values changed and unrelated native files were left untouched.
-
-**Pages release follow-up:** The owner authorized commit, main push and
-Pages main/root publication. Reviewed all project changes; temporary browser
-artifacts and credential tooling remain outside the repository. Verified
-the guide under /minerva-parent-hub/ with Edge, added explicit manifest
-scope and a path regression check, and set version 1.0.1/build 2. Six web
-suites passed; the full token test passed in an LF-normalized temporary
-copy. GitHub admin credentials are available; Pages was initially absent.
-Left: commit/push and live verification pending, no new product scope.
-
-**Deployment result:** Commit 1dfa31e pushed to main. Pages configured via
-GitHub API for main/root, build status built for that commit. Public HTML,
-both stylesheets, both scripts and manifest returned HTTP 200 and matched
-release content. Headless Edge repeated all interaction, responsive,
-offline and no-JavaScript checks against the public URL successfully.
-Published: https://amireness.github.io/minerva-parent-hub/.
-No private applicant information or temporary browser files were committed.
-Real-parent validation and policy confirmation still remain open.
+**2026-12-12: Design conformance.** Found: the handoff rejected the
+duplicate guide navigation, static aid figures, stacked resource lists,
+and tour that lost its step on navigation. Done: implemented focused
+routes and interactive public tools without changing private storage.
+Left: review the local candidate and complete the hosted and privacy gates.

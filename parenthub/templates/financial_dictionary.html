@@ -1,0 +1,82 @@
+{% from 'resource_quick_view.html' import external_link %}
+<section class="financial-dictionary" aria-labelledby="dictionary-title">
+  <h2 class="section-header" id="dictionary-title">Financial Terminology</h2>
+  <form method="get" action="{{ aid_link('tools', _anchor='dictionary-title') }}" role="search" aria-label="Financial terminology">
+    <input type="hidden" name="view" value="tools">
+    <input type="hidden" name="category" value="terms">
+    <label for="dictionary-query">Search the local dictionary</label>
+    <div class="dictionary-search">
+      <input id="dictionary-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="Search a financial term...">
+      <button type="submit">Search</button>
+    </div>
+  </form>
+  {% set entries = center.groups.get('terms', [])|sort(attribute='title') %}
+  {% if center.query %}
+  <div class="dictionary-count">
+    <p>{{ entries|length }} local {{ 'match' if entries|length == 1 else 'matches' }} for “{{ center.query }}”</p>
+    <a href="{{ aid_link('tools', category='terms', _anchor='dictionary-title') }}">Clear search</a>
+  </div>
+  {% endif %}
+  {% if entries %}
+  <div class="dictionary-list">
+    {% for entry in entries %}
+    <details id="resource-{{ entry.id }}" class="dictionary-row">
+      <summary><strong>{{ entry.title }}</strong><span>{{ entry.summary }}</span></summary>
+      <div class="dictionary-definition">
+        <p>{{ entry.description }}</p>
+        {% if entry.example or entry.examples %}
+        <h3 class="body-strong">In financial documents</h3>
+        {% if entry.example %}<p>{{ entry.example }}</p>{% else %}
+        <ul class="plain-list">{% for example in entry.examples %}<li>{{ example }}</li>{% endfor %}</ul>
+        {% endif %}
+        {% endif %}
+        {% if entry.note %}<p>{{ entry.note }}</p>{% endif %}
+        {% if entry.minerva %}
+        <div class="dictionary-context">
+          <h3 class="body-strong">How Minerva uses this term</h3>
+          <p>{{ entry.minerva.text }}</p>
+          <p class="caption">{{ entry.minerva.document }}, {{ entry.minerva.pages }}</p>
+        </div>
+        {% endif %}
+        <ul class="reference-sources" aria-label="Sources">
+          {% for source in entry.sources %}<li>{{ external_link(center.sources[source]) }}</li>{% endfor %}
+        </ul>
+      </div>
+    </details>
+    {% endfor %}
+  </div>
+  {% elif center.dictionary_entry %}
+  {% set entry = center.dictionary_entry %}
+  <article class="panel dictionary-external">
+    <p class="caption">General English dictionary</p>
+    <div class="dictionary-entry">
+      <h3 class="section-header">{{ entry.word }}{% if entry.part %} <span class="caption">{{ entry.part }}</span>{% endif %}</h3>
+      <p>{{ entry.definition }}</p>
+      {% if entry.example %}<p><strong>Example</strong> {{ entry.example }}</p>{% endif %}
+    </div>
+    <p class="caption"><a href="{{ entry.source }}" target="_blank" rel="noopener noreferrer">Wiktionary contributors</a> via
+      <a href="https://dictionaryapi.dev/" target="_blank" rel="noopener noreferrer">Free Dictionary API</a> ·
+      <a href="{{ entry.license_url }}" target="_blank" rel="noopener noreferrer">{{ entry.license_name }}</a></p>
+  </article>
+  {% elif center.dictionary_word %}
+  <div class="panel dictionary-external">
+    {% if center.dictionary_status %}
+    {% if center.dictionary_status == 'unavailable' %}<p>The dictionary service is temporarily unavailable.</p>{% endif %}
+    <p>No dictionary definition was found.</p>
+    {% else %}
+    <form method="get" action="{{ aid_link('tools', _anchor='dictionary-title') }}">
+      <input type="hidden" name="view" value="tools">
+      <input type="hidden" name="category" value="terms">
+      <input type="hidden" name="q" value="{{ center.query }}">
+      <button type="submit" name="dictionary" value="1" class="button-secondary">Look up “{{ center.query }}”</button>
+    </form>
+    {% endif %}
+    <ul class="reference-sources" aria-label="Other dictionaries">
+      <li><a href="https://www.oxfordlearnersdictionaries.com/search/english/?q={{ center.dictionary_word|urlencode }}" target="_blank" rel="noopener noreferrer">Oxford Learner’s Dictionaries</a></li>
+      <li><a href="https://dictionary.cambridge.org/search/english/direct/?q={{ center.dictionary_word|urlencode }}" target="_blank" rel="noopener noreferrer">Cambridge Dictionary</a></li>
+    </ul>
+  </div>
+  {% elif center.query %}
+  <p>Try a shorter financial term or one English word for an external lookup.</p>
+  {% endif %}
+</section>
