@@ -99,14 +99,13 @@ def create_app(test_config=None):
         response.headers['X-Content-Type-Options'] = 'nosniff'
         response.headers['X-Frame-Options'] = 'DENY'
         response.headers['Referrer-Policy'] = (
-            'no-referrer' if request.path == '/auth/google/callback' else 'same-origin'
+            'no-referrer' if request.endpoint in {'auth.start', 'auth.connect', 'auth.callback'} else 'same-origin'
         )
         picker = getattr(g, 'cabinet_picker', False)
-        oauth_form = getattr(g, 'google_authorization_form', False)
         response.headers['Content-Security-Policy'] = (
             "default-src 'self'; script-src 'self'" + (" https://apis.google.com" if picker else "") +
             "; style-src 'self'; img-src 'self' https://*.googleusercontent.com; "
-            "base-uri 'self'; form-action 'self'" + (" https://accounts.google.com" if oauth_form else "") +
+            "base-uri 'self'; form-action 'self'"
             "; frame-ancestors 'none'; object-src 'none'" +
             ("; frame-src https://docs.google.com https://apis.google.com" if picker else "")
         )

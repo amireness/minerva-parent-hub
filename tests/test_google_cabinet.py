@@ -1,5 +1,6 @@
 import copy
 import hashlib
+import html
 import io
 import json
 import re
@@ -12,6 +13,14 @@ from parenthub import create_app, google_api
 from parenthub.cabinet_store import Store
 
 PDF = b'%PDF-1.7\nFictional record\n%%EOF\n'
+
+
+def authorization_url(response):
+    assert response.status_code == 200
+    assert response.headers['Cache-Control'] == 'no-store'
+    target = re.search(r'content="0;url=([^"]+)"', response.text)[1]
+    assert f'href="{target}"' in response.text
+    return html.unescape(target)
 
 
 class FakeDrive:
@@ -103,11 +112,11 @@ def google(app, monkeypatch):
         path = '/auth/google' if purpose == 'identity' else '/auth/drive'
         source = '/auth/login' if purpose == 'identity' else '/records'
         response = client.post(path, data={'csrf_token': token(client, source)})
-        assert response.status_code == 302
-        params = parse_qs(urlsplit(response.location).query)
-        assert urlsplit(response.location).hostname == 'accounts.google.com'
+        target = authorization_url(response)
+        params = parse_qs(urlsplit(target).query)
+        assert urlsplit(target).hostname == 'accounts.google.com'
         assert params['code_challenge_method'] == ['S256']
-        assert 'fictional-client-secret' not in response.location
+        assert 'fictional-client-secret' not in target
         assert (google_api.DRIVE_SCOPE in params['scope'][0]) == (purpose == 'drive')
         claims.update(sub=subject, nonce=params['nonce'][0], name='Fictional Family')
         claims.update(options.get('claims', {}))
@@ -209,14 +218,14 @@ def test_invalid_oauth_callback(client, google, params):
 ])
 def test_oauth_provider_error_is_actionable_and_consumes_state(client, google, error, message):
     login = client.get('/auth/login')
-    assert "form-action 'self' https://accounts.google.com" in login.headers['Content-Security-Policy']
+    assert "form-action 'self';" in login.headers['Content-Security-Policy']
     assert 'data-google-authorization' in login.text
 
     def begin():
         return client.post('/auth/google', data={'csrf_token': token(client, '/auth/login')})
-    start = begin()
-    assert begin().location == start.location
-    oauth_state = parse_qs(urlsplit(start.location).query)['state'][0]
+    start = authorization_url(begin())
+    assert authorization_url(begin()) == start
+    oauth_state = parse_qs(urlsplit(start).query)['state'][0]
     callback = '/auth/google/callback?' + urlencode({
         'state': oauth_state, 'error': error, 'error_description': 'private-provider-detail',
     })
@@ -227,13 +236,39 @@ def test_oauth_provider_error_is_actionable_and_consumes_state(client, google, e
     assert 'could not be verified' in client.get(callback).text
 
 
+def test_expired_sign_in_can_restart_without_drive_consent(app, client, google):
+    start = client.post('/auth/google', data={'csrf_token': token(client, '/auth/login')})
+    params = parse_qs(urlsplit(authorization_url(start)).query)
+    with client.session_transaction() as browser:
+        app.extensions['cabinet_sessions'].load(browser['cabinet_sid'])['until'] = 0
+    response = client.get('/auth/google/callback', query_string={'state': params['state'][0]})
+    assert response.status_code == 400 and 'Try signing in again' in response.text
+    assert client.get('/records').location == '/auth/login'
+    assert google[0](client)[0].location == '/records'
+    assert 'Connect Google Drive' in client.get('/records').text
+
+
+def test_returning_account_needs_fresh_drive_consent(client, google):
+    step, _ = google
+    assert step(client)[0].location == '/records'
+    assert step(client, 'drive')[0].location == '/records'
+    assert client.get('/auth/login').location == '/records'
+    assert client.post('/auth/logout', data={'csrf_token': token(client, '/records')}).location == '/'
+    assert step(client)[0].location == '/records'
+    assert 'Connect Google Drive' in client.get('/records').text
+
+
 def test_callback_transport_failure_recovers(client, google, monkeypatch):
     def unavailable(*args):
         raise google_api.GoogleError(503)
-    monkeypatch.setattr(google_api, 'exchange', unavailable)
-    response, _ = google[0](client)
+    with monkeypatch.context() as transport:
+        transport.setattr(google_api, 'exchange', unavailable)
+        response, _ = google[0](client)
     assert response.status_code == 503
     assert 'Check your connection and try again' in response.text
+    assert client.get('/records').location == '/auth/login'
+    assert 'Try signing in again' in response.text
+    assert google[0](client)[0].location == '/records'
 
 
 def test_drive_requires_same_identity_and_scope(client, google):
