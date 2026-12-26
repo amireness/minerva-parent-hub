@@ -699,17 +699,37 @@ body:has(.resource-quick-view[open]) main { overflow: hidden; }
 .scholarships tr { background: var(--color-surface); padding: var(--space-3); }
 .scholarships tbody tr:nth-child(odd) { background: color-mix(in srgb, skyblue 18%, var(--color-surface)); }
 .scholarships summary { cursor: pointer; font-weight: 600; min-height: 44px; padding-block: var(--space-2); }
-.scholarships td:nth-child(3) span {
+.scholarship-panel .section-nav, .scholarship-controls { margin-block: var(--space-3); }
+.scholarship-controls, .scholarship-controls > div {
+  display: flex;
+  gap: var(--space-2);
+  align-items: end;
+  --field-margin-bottom: 0;
+}
+.scholarship-controls { flex-wrap: wrap; }
+.scholarship-controls > div { margin-left: auto; width: min(100%, 22rem); }
+.scholarship-controls input { min-width: 0; }
+.scholarship-controls label { font-size: var(--type-caption-size); margin: 0; }
+.scholarship-controls details { max-width: 100%; align-self: end; }
+.scholarship-controls summary {
+  cursor: pointer;
+  padding: var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+}
+.scholarship-panel .caption { margin-block: var(--space-2); }
+.scholarship-tag {
   display: inline-block;
   padding: var(--space-1) var(--space-2);
   margin-block: var(--space-1);
-  border: 1px solid var(--color-control-border);
+  font-size: var(--type-caption-size);
+  background: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
   border-radius: var(--radius-card);
+  overflow-wrap: anywhere;
 }
+.scholarship-tag:nth-child(even) { background: color-mix(in srgb, var(--color-accent) 26%, var(--color-surface)); }
+.scholarships th a { color: inherit; outline-color: currentColor; }
 @media (min-width: 48rem) {
-  .resource-search:has(#scholarship-kind) { grid-template-columns: repeat(2, minmax(0, 1fr)) auto; }
-  .resource-search:has(#scholarship-kind) > div:first-of-type { grid-column: span 3; }
-  .resource-search:has(#scholarship-kind) button { grid-column: 1/-1; }
   .scholarships { display: table; }
   .scholarships thead { display: table-header-group; position: static; clip-path: none; width: auto; }
   .scholarships tbody { display: table-row-group; }
@@ -717,5 +737,5 @@ body:has(.resource-quick-view[open]) main { overflow: hidden; }
   .scholarships td, .scholarships th { display: table-cell; padding: var(--space-3); vertical-align: baseline; }
   .scholarships th { background: var(--color-hero); color: var(--color-on-hero); }
   .scholarships th:first-child { width: 37%; }
-  .scholarships td:last-child span { display: none; }
+  .scholarships .mobile-label { display: none; }
 }

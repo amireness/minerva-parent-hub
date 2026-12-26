@@ -16,7 +16,7 @@
 
 ## Current state
 
-- **2026-12-25** The local Flask scholarship explorer replaces the ATLAS list. Native clients remain deferred. Public provider details need periodic review.
+- **2026-12-25** The local Flask explorer separates provider awards from the 32 ATLAS websites. Native clients remain deferred. Public provider details need periodic review.
 
 - **Design conformance (2026-12-12)**: The approved handoff supersedes
   the duplicate guide navigation and footer tour. The local candidate

@@ -90,6 +90,7 @@ def financial_aid():
             request.args.get('country', ''),
             request.args.get('category', ''),
             entry_id=request.args.get('entry', ''),
+            section=request.args.get('section', ''),
             group=request.args.get('group', ''),
             kind=request.args.get('kind', ''),
             sort=request.args.get('sort', ''),

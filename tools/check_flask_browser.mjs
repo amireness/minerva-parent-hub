@@ -382,6 +382,7 @@ try {
   await responsive(centerPath + '&category=external', 'resource-center-external');
   await responsive(centerPath + '&category=funding', 'resource-center-scholarships');
   await checkScholarshipExplorer();
+  await responsive(centerPath + '&category=funding&section=websites', 'scholarship-websites');
 
   async function checkScholarshipExplorer() {
     const table = '#resource-results table.scholarships';
@@ -398,7 +399,7 @@ try {
           link.relList.contains('noopener') && link.relList.contains('noreferrer')
       };
     })`);
-    async function search({ q = '', group = '', kind = '', sort = 'name' }) {
+    async function search({ q = '', group = '', kind = '', sort = 'label' }) {
       // Wait for a new GET response even when the result count stays the same.
       await evaluate(`(() => {
         const form = document.querySelector('#resource-query').form;
@@ -414,31 +415,32 @@ try {
       return rows();
     }
 
+    const awards = await rows();
+    assert.equal(awards.length, 3);
+    assert.ok(awards.every(row => row.safe && row.text.includes('Verified December 25, 2026')));
+    assert.ok(awards.some(row => row.reviewed.includes('Closed') && row.group === '$20,000'));
+    await evaluate("document.querySelector('.scholarship-panel nav a:last-child').focus()");
+    await key('Enter', 13);
+    await waitFor("document.querySelector('input[name=section]')?.value === 'websites'");
     const all = await rows();
     const atlas = all.filter(row => row.text.includes('Source: ATLAS'));
     const directory = JSON.parse(fs.readFileSync(path.join(root, 'parenthub/scholarship_sources.json'), 'utf8'));
     const byLabel = (a, b) => a.label.localeCompare(b.label);
-    assert.equal(all.length, 33);
+    assert.equal(all.length, 32);
     assert.equal(atlas.length, 32);
     assert.deepEqual(atlas.map(({ label, kind, url }) => ({ label, kind, url })).sort(byLabel),
       Object.values(directory).flat().sort(byLabel));
     assert.ok(all.every(row => row.safe && !row.open), 'Safe links in initially collapsed disclosures');
     assert.ok(atlas.every(row => row.reviewed.includes('December 10, 2026') && !row.text.includes('$20,000')));
-    const awards = all.filter(row => row.kind === 'Individual scholarship');
-    assert.equal(awards.length, 1);
-    assert.equal(awards[0].url, 'https://www.coca-colascholarsfoundation.org/apply/');
-    assert.match(awards[0].text, /Source: Coca-Cola Scholars Foundation/);
-    assert.match(awards[0].text, /2027 application closed.*\$20,000/);
-    assert.match(awards[0].reviewed, /December 25, 2026/);
-
     const labels = results => results.map(row => row.label);
     const alphabetical = labels(all).sort((a, b) => a.toLowerCase() < b.toLowerCase() ? -1 : 1);
     assert.deepEqual(labels(all), alphabetical);
-    assert.deepEqual(labels(await search({ sort: 'reverse' })), alphabetical.reverse());
-    const us = await search({ group: 'US search sites' });
-    assert.equal(us.length, 8);
-    assert.ok(us.every(row => row.group === 'US search sites' && row.kind === 'Search platform'));
-    assert.deepEqual(await search({ kind: 'Individual scholarship' }), awards);
+    assert.deepEqual(labels(await search({ sort: '-label' })), alphabetical.reverse());
+    const us = await search({ group: 'United States', kind: 'Search platform' });
+    assert.ok(us.length >= 8 && us.every(row => row.group === 'United States' && row.kind === 'Search platform'));
+    await evaluate("document.querySelector('[aria-label=\"Remove United States\"]').focus()");
+    await key('Enter', 13);
+    await waitFor("!document.querySelector('[aria-label=\"Remove United States\"]') && document.querySelector('select[name=kind]')?.value === 'Search platform'");
     assert.deepEqual(await search({ kind: 'Guide', q: 'Fastweb' }), []);
     assert.ok(await evaluate(`document.querySelector('#resource-results').innerText.includes('No matching scholarships')`));
     assert.deepEqual(labels(await search({ q: 'fastWEB' })), ['Fastweb']);

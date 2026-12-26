@@ -184,14 +184,16 @@ def test_public_search_requires_no_database_storage(client, app):
             event.remove(engine, 'before_cursor_execute', record)
         assert not statements
         assert before == inspect(engine).get_table_names()
+
+
 def test_explorer_preserves_atlas_and_featured_links(client):
     from parenthub.financial_resources import SCHOLARSHIP_SOURCES, safe_source
 
     assert sum(len(links) for links in SCHOLARSHIP_SOURCES.values()) == 32
     assert all(safe_source(link) for links in SCHOLARSHIP_SOURCES.values() for link in links)
-    response = client.get('/financial-aid?view=tools&category=funding')
+    response = client.get('/financial-aid?view=tools&category=funding&section=websites')
     assert response.status_code == 200
-    assert 'External Scholarship Explorer (33)' in response.text and 'December 10, 2026' in response.text
+    assert 'External Scholarship Explorer (32)' in response.text and 'December 10, 2026' in response.text
     assert response.text.count('<summary>Fastweb</summary>') == 1
     assert all(link['url'] in response.text for group in SCHOLARSHIP_SOURCES.values() for link in group)
     search = client.get(URL + '&category=funding&q=Fastweb').text
@@ -202,13 +204,38 @@ def test_explorer_preserves_atlas_and_featured_links(client):
 
 def test_explorer_filters_and_award_evidence(client):
     url = URL + '&category=funding'
-    sites = client.get(url + '&kind=Search+platform&group=US+search+sites&sort=reverse').text
+    sites = client.get(url + '&section=websites&kind=Search+platform&group=United+States&sort=-label').text
     assert sites.index('<summary>Unigo') < sites.index('<summary>Fastweb')
     assert '$20,000' not in sites and '<summary>IEFA' not in sites
-    award = client.get(url + '&kind=Individual+scholarship&q=coca+cola').text
-    assert '2027 application closed' in award and '$20,000' in award
+    award = client.get(url + '&section=awards&q=coca+cola').text
+    assert '<strong>Closed</strong>' in award and '$20,000' in award
     assert 'https://www.coca-colascholarsfoundation.org/apply/' in award
     assert 'December 25, 2026' in award and '<summary>Fastweb' not in award
-    assert 'No matching scholarships' in client.get(url + '&kind=Guide&q=Fastweb').text
+    assert 'No matching scholarships' in client.get(url + '&section=websites&kind=Guide&q=Fastweb').text
     assert '<summary>Fastweb' in client.get(URL + '&q=fastweb').text
-    assert '<summary>Fastweb' in client.get(url + '&kind=bad&sort=bad&group=bad').text
+    assert '<summary>Fastweb' in client.get(url + '&section=websites&kind=bad&sort=bad&group=bad').text
+
+
+def test_award_filters_sort_and_separation(client):
+    url = URL + '&category=funding&section=awards'
+    page = client.get(url + '&sort=amount').text
+    assert page.index('<summary>HSF') < page.index('<summary>Coca') < page.index('<summary>GE-Reagan')
+    assert 'Fastweb' not in page and '2027 application' in page
+    filtered = client.get(url + '&group=Non-US+citizen&kind=Closed').text
+    assert '<summary>HSF' in filtered and '<summary>GE-Reagan' not in filtered
+    assert 'Remove Non-US citizen' in filtered and 'Remove Closed' in filtered
+    assert 'No matching scholarships' in client.get(url + '&q=Fastweb').text
+
+
+def test_application_cutoffs_and_missing_evidence(monkeypatch):
+    from datetime import datetime
+    from parenthub import financial_resources as resources
+
+    def statuses(instant):
+        return {row['label']: row['kind'] for row in resources.award_rows(datetime.fromisoformat(instant))}
+
+    label = 'GE-Reagan Foundation Scholarship Program'
+    assert statuses('2027-01-07T19:59:59+00:00')[label] == 'Open'
+    assert statuses('2027-01-07T20:00:00+00:00')[label] == 'Closed'
+    monkeypatch.setattr(resources, 'AWARDS', [dict(resources.AWARDS[0], cutoff=None)])
+    assert list(statuses('2027-01-01T00:00:00+00:00').values()) == ['Unconfirmed']
