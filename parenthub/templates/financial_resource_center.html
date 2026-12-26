@@ -32,28 +32,15 @@
 <div class="financial-resource-center">
   <header class="resource-center-intro">
     <h1 class="view-heading">Financial Aid Resource Center</h1>
-    {% if center.category != 'terms' %}<p>Look up financial documents and terms, or find a resource that can help.</p>
+    {% if center.category not in ('terms', 'funding') %}<p>Look up financial documents and terms, or find a resource that can help.</p>
     <form class="resource-search" action="{{ url_for('main.financial_aid', _anchor='resource-results') }}" method="get" role="search" aria-label="Financial aid resources">
       <input type="hidden" name="view" value="tools">
       {% if applicant %}<input type="hidden" name="applicant" value="{{ applicant.id }}">{% endif %}
       {% if center.category %}<input type="hidden" name="category" value="{{ center.category }}">{% endif %}
       <div>
-        <label for="resource-query">{{ {'funding': 'Search scholarships', 'documents': 'Search documents', 'terms': 'Search terminology', 'external': 'Search tools and examples'}.get(center.category, 'Search all categories') }}</label>
-        <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="{{ 'Name, category or provider' if center.category == 'funding' else 'Income certificate, allowance, translation' }}" aria-describedby="resource-search-hint">
+        <label for="resource-query">{{ {'documents': 'Search documents', 'terms': 'Search terminology', 'external': 'Search tools and examples'}.get(center.category, 'Search all categories') }}</label>
+        <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" autocomplete="off" placeholder="Income certificate, allowance, translation" aria-describedby="resource-search-hint">
       </div>
-      {% if center.category == 'funding' %}
-      {% for field, label, choices in [('group', 'Category', explorer.groups), ('kind', 'Resource type', explorer.kinds), ('sort', 'Sort by', explorer.sorts)] %}
-      <div>
-        <label for="scholarship-{{ field }}">{{ label }}</label>
-        <select id="scholarship-{{ field }}" name="{{ field }}">
-          {% if field != 'sort' %}<option value="">All</option>{% endif %}
-          {% for choice in choices %}
-          <option value="{{ choice }}"{% if explorer[field] == choice %} selected{% endif %}>{{ choices[choice] if field == 'sort' else choice }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      {% endfor %}
-      {% else %}
       <div>
         <label for="resource-country">Document country</label>
         <select id="resource-country" name="country">
@@ -63,11 +50,10 @@
           {% endfor %}
         </select>
       </div>
-      {% endif %}
       <button type="submit">Search</button>
       <p class="caption" id="resource-search-hint">Search with general terms only.</p>
       {% if filtered %}
-      <a class="resource-clear" href="{{ aid_link('tools', category='funding') if center.category == 'funding' else aid_link('tools') }}">Clear search and filters</a>
+      <a class="resource-clear" href="{{ aid_link('tools') }}">Clear search and filters</a>
       {% endif %}
     </form>
     {% endif %}

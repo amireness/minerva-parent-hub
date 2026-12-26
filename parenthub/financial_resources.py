@@ -2,6 +2,7 @@
 
 import json
 import re
+from datetime import datetime, timezone
 from pathlib import Path
 from unicodedata import normalize
 from urllib.parse import urlsplit
@@ -44,56 +45,82 @@ def search_text(value):
 
 
 ATLAS_REVIEW = 'December 10, 2026'
-AWARDS = (
-    {
-        'label': 'Coca-Cola Scholars Program',
-        'url': 'https://www.coca-colascholarsfoundation.org/apply/',
-        'source': 'Coca-Cola Scholars Foundation',
-        'reviewed': 'December 25, 2026',
-        'group': 'United States',
-        'kind': 'Individual scholarship',
-        'amount': '$20,000',
-        'status': '2027 application closed',
-    },
-)
-SORT_OPTIONS = {'name': 'Name (A to Z)', 'reverse': 'Name (Z to A)',
-                'group': 'Category', 'kind': 'Resource type'}
+AWARDS = json.loads(Path(__file__).with_name('scholarships.json').read_text(encoding='utf-8'))
+REGIONS = {
+    'For international students': 'International',
+    'Guides to paying for US study': 'United States',
+    'US search sites': 'United States',
+    'In the US without citizenship': 'United States',
+    'Opportunities for Africans': 'Africa',
+    'After School Africa': 'Africa',
+    'Buddy4Study (India)': 'India',
+    'Becas y Convocatorias (Latin America)': 'Latin America',
+    'ICETEX (Colombia)': 'Colombia',
+    'Estudar Fora (Brazil)': 'Brazil',
+}
 
 
-def scholarship_explorer(directory, words, group, kind, sort):
-    """Filter public rows without modifying the shared ATLAS records."""
+def website_rows(directory):
+    """Project ATLAS headings into regions without inferring citizenship rules."""
     previews = {title: (key, summary) for key, (title, summary) in FEATURED_FUNDING.items()}
-    rows = []
     for category, links in directory.items():
-        # The original US heading includes a generalization about eligibility.
         heading = category.split(' (')[0]
         for link in links:
             entry_id, summary = previews.get(link['label'], ('', ''))
-            rows.append(dict(entry_id=entry_id, summary=summary, label=link['label'], url=link['url'], kind=link['kind'],
-                             group=heading, source='ATLAS', reviewed=ATLAS_REVIEW))
-    rows.extend(award for award in AWARDS if safe_source(award))
-    groups = sorted({row['group'] for row in rows})
-    kinds = sorted({row['kind'] for row in rows})
+            yield dict(link, entry_id=entry_id, summary=summary, category=heading,
+                       group=REGIONS.get(link['label'], REGIONS.get(heading, 'Unconfirmed')),
+                       source='ATLAS', reviewed=ATLAS_REVIEW)
+
+
+def award_rows(now):
+    """A dated application cannot remain open after its provider cutoff."""
+    for award in AWARDS:
+        if not safe_source(award) or not safe_source(award.get('application', award)):
+            continue
+        deadline = award.get('cutoff')
+        status = 'Unconfirmed'
+        if deadline and len(deadline) == 10:
+            if now.date().isoformat() > deadline:
+                status = 'Closed'
+        elif deadline and now >= datetime.fromisoformat(deadline):
+            status = 'Closed'
+        elif deadline and award.get('confirmed_open'):
+            status = 'Open'
+        yield dict(award, kind=status)
+
+
+def scholarship_explorer(directory, words, section, group, kind, sort):
+    """Search within one collection. Global searches prefer matching awards."""
+    def matches(row):
+        text = search_text(' '.join(str(value) for value in row.values()))
+        return all(word in text for word in words)
+
+    awards = list(award_rows(datetime.now(timezone.utc)))
+    websites = list(website_rows(directory))
+    if section not in ('awards', 'websites'):
+        section = 'websites' if words and not any(map(matches, awards)) else 'awards'
+    sites = section == 'websites'
+    rows = websites if sites else awards
+    columns = ({'label': 'Website', 'kind': 'Focus', 'group': 'Region', 'reviewed': 'Last Reviewed'}
+               if sites else {'label': 'Scholarship Name', 'tags': 'Tags', 'amount': 'Award', 'cutoff': 'Deadline'})
+    groups = sorted({row['group'] for row in rows}) if sites else ['US citizen', 'Non-US citizen']
+    kinds = sorted({row['kind'] for row in rows}) if sites else ['Open', 'Closed', 'Unconfirmed']
     group = group if group in groups else ''
     kind = kind if kind in kinds else ''
-    sort = sort if sort in SORT_OPTIONS else 'name'
-    matches = []
-    for row in rows:
-        if (group and row['group'] != group) or (kind and row['kind'] != kind):
-            continue
-        fields = ('label', 'url', 'group', 'kind', 'source', 'summary')
-        text = search_text(' '.join(row.get(key, '') for key in fields))
-        if all(word in text for word in words):
-            matches.append(row)
-    field = sort if sort in ('group', 'kind') else 'label'
-    matches.sort(key=lambda row: (row[field].casefold(), row['label'].casefold()),
-                 reverse=sort == 'reverse')
-    return dict(rows=matches, groups=groups, kinds=kinds, sorts=SORT_OPTIONS,
+    selected = [row for row in rows if matches(row) and (not kind or row['kind'] == kind)
+                and (not group or group in ([row['group']] if sites else row['nationality']))]
+    if sort.lstrip('-') not in columns or sort.startswith('--'):
+        sort = 'label'
+    field = sort.removeprefix('-')
+    selected.sort(key=lambda row: row['label'].casefold())
+    selected.sort(key=lambda row: row['maximum'] if field == 'amount' else str(row.get(field, '')).casefold(),
+                  reverse=sort.startswith('-'))
+    return dict(rows=selected, groups=groups, kinds=kinds, columns=columns, section=section,
                 group=group, kind=kind, sort=sort)
 
 
 def resource_center(query, country, category, catalog=CATALOG, *, entry_id='',
-                    group='', kind='', sort='name'):
+                    section='', group='', kind='', sort='label'):
     """Return searchable resource groups and a matching direct-entry view, if requested."""
     countries = catalog['countries']
     country = country if country in countries else ''
@@ -141,8 +168,8 @@ def resource_center(query, country, category, catalog=CATALOG, *, entry_id='',
             groups[key] = entries
     context = catalog['minerva_context']
     if category != 'funding':
-        group = kind = sort = ''
-    explorer = scholarship_explorer(scholarships, words, group, kind, sort)
+        section = group = kind = sort = ''
+    explorer = scholarship_explorer(scholarships, words, section, group, kind, sort)
     return {
         'query': query, 'country': country, 'category': category, 'countries': countries,
         'categories': CATEGORIES, 'groups': groups, 'sources': sources,

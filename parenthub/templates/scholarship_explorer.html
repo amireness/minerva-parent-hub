@@ -1,10 +1,66 @@
-<section aria-labelledby="explorer-title">
+{% set sites = explorer.section == 'websites' %}
+{% macro explorer_url(remove='', sort=explorer.sort) -%}
+{{ aid_link('tools', category='funding', section=explorer.section, sort=sort,
+            q=center.query or none if remove != 'q' else none,
+            group=explorer.group or none if remove != 'group' else none,
+            kind=explorer.kind or none if remove != 'kind' else none, _anchor='resource-results') }}
+{%- endmacro %}
+{% macro selector(field, title, options) %}
+<label>{{ title }}
+  <select name="{{ field }}">
+    <option value="">All</option>
+    {% for value in options %}<option{% if explorer[field] == value %} selected{% endif %}>{{ value }}</option>{% endfor %}
+  </select>
+</label>
+{% endmacro %}
+<section class="scholarship-panel" aria-labelledby="explorer-title">
   <h2 class="section-header" id="explorer-title">External Scholarship Explorer ({{ explorer.rows|length }})</h2>
-  <p class="caption">ATLAS is an unofficial directory. Confirm each listing and your eligibility with its provider.</p>
+  <nav class="section-nav" aria-label="Scholarship categories">
+    {% for section, title in [('awards', 'Scholarship Opportunities'), ('websites', 'Scholarship Search Websites')] %}
+    <a href="{{ aid_link('tools', category='funding', section=section, _anchor='resource-results') }}"{% if explorer.section == section %} aria-current="page"{% endif %}>{{ title }}</a>
+    {% endfor %}
+  </nav>
+  {% if center.category == 'funding' %}
+  <form class="scholarship-controls" action="{{ url_for('main.financial_aid', _anchor='resource-results') }}" role="search" aria-label="Scholarships">
+    <input type="hidden" name="view" value="tools">
+    <input type="hidden" name="category" value="funding">
+    <input type="hidden" name="section" value="{{ explorer.section }}">
+    <details>
+      <summary>Filter</summary>
+      {{ selector('kind', 'Focus' if sites else 'Application period', explorer.kinds) }}
+      {% if sites %}{{ selector('group', 'Region', explorer.groups) }}{% endif %}
+      <label>Sort by
+        <select name="sort">
+          {% for field, title in explorer.columns.items() %}
+          {% for prefix, direction in [('', 'ascending'), ('-', 'descending')] %}
+          <option value="{{ prefix ~ field }}"{% if explorer.sort == prefix ~ field %} selected{% endif %}>{{ title }} ({{ direction }})</option>
+          {% endfor %}
+          {% endfor %}
+        </select>
+      </label>
+    </details>
+    {% if not sites %}{{ selector('group', 'Nationality', explorer.groups) }}{% endif %}
+    <div>
+      <input id="resource-query" name="q" type="search" value="{{ center.query }}" maxlength="120" placeholder="Search" aria-label="Search {{ 'websites' if sites else 'opportunities' }}">
+      <button type="submit">Search</button>
+    </div>
+  </form>
+  {% for field, value in [('q', center.query), ('group', explorer.group), ('kind', explorer.kind)] if value %}
+  <a class="scholarship-tag" href="{{ explorer_url(field) }}" aria-label="Remove {{ value }}">{{ value }} &times;</a>
+  {% endfor %}
+  {% endif %}
+  <p class="caption">{{ 'ATLAS is an unofficial directory.' if sites else 'Nationality alone does not establish eligibility.' }} Confirm eligibility with the provider.</p>
   {% if explorer.rows %}
   <table class="scholarships" aria-labelledby="explorer-title" role="table">
     <thead role="rowgroup">
-      <tr role="row">{% for title in ['Resource', 'Type', 'Category', 'Last reviewed'] %}<th role="columnheader" scope="col">{{ title }}</th>{% endfor %}</tr>
+      <tr role="row">
+        {% for field, title in explorer.columns.items() %}
+        {% set active = explorer.sort in (field, '-' ~ field) %}
+        <th role="columnheader" scope="col"{% if active %} aria-sort="{{ 'ascending' if explorer.sort == field else 'descending' }}"{% endif %}>
+          <a href="{{ explorer_url(sort='-' ~ field if explorer.sort == field else field) }}">{{ title }}{% if active %} {{ '&uarr;'|safe if explorer.sort == field else '&darr;'|safe }}{% endif %}</a>
+        </th>
+        {% endfor %}
+      </tr>
     </thead>
     <tbody role="rowgroup">
       {% for row in explorer.rows %}
@@ -12,22 +68,33 @@
         <td role="cell">
           <details{% if row.entry_id %} id="resource-{{ row.entry_id }}"{% endif %}>
             <summary>{{ row.label }}</summary>
+            {% if sites %}
+            <p>{{ row.category }}</p>
             {% if row.summary %}<p>{{ row.summary }}</p>{% endif %}
-            {% if row.kind == 'Individual scholarship' %}
-            <p>{{ row.status }} · {{ row.amount }}</p>
-            {% endif %}
             <p>Source: {{ row.source }}</p>
-            {{ external_link(row) }}
+            {{ external_link(row, 'Visit website') }}
+            {% else %}
+            <p>{{ row.eligibility }}</p>
+            <p>Verified {{ row.reviewed }}</p>
+            <p>Source: {{ external_link(row, row.source) }}</p>
+            {% if row.application %}{{ external_link(row.application) }}{% endif %}
+            {% endif %}
           </details>
         </td>
-        <td role="cell">{{ row.kind }}</td>
-        <td role="cell"><span class="caption">{{ row.group }}</span></td>
-        <td role="cell"><span class="caption">Last reviewed </span>{{ row.reviewed }}</td>
+        {% if sites %}
+        <td role="cell"><span class="scholarship-tag">{{ row.kind }}</span></td>
+        <td role="cell">{{ row.group }}</td>
+        <td role="cell"><span class="mobile-label">Last reviewed </span>{{ row.reviewed }}</td>
+        {% else %}
+        <td role="cell">{% for tag in row.tags %}<span class="scholarship-tag">{{ tag }}</span> {% endfor %}</td>
+        <td role="cell">{{ row.amount }}</td>
+        <td role="cell"><strong>{{ row.kind }}</strong><br>{{ row.deadline or 'Deadline unconfirmed' }}</td>
+        {% endif %}
       </tr>
       {% endfor %}
     </tbody>
   </table>
   {% else %}
-  <p>No matching scholarships or resources. <a href="{{ aid_link('tools', category='funding') }}">Reset filters and search</a></p>
+  <p>No matching scholarships or resources. <a href="{{ aid_link('tools', category='funding', section=explorer.section, _anchor='resource-results') }}">Reset filters and search</a></p>
   {% endif %}
 </section>

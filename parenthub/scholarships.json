@@ -1,0 +1,46 @@
+[
+  {
+    "label": "Coca-Cola Scholars Program",
+    "source": "Coca-Cola Scholars Foundation",
+    "url": "https://www.coca-colascholarsfoundation.org/apply/",
+    "reviewed": "December 25, 2026",
+    "tags": ["High school seniors", "3.0 GPA"],
+    "nationality": ["US citizen", "Non-US citizen"],
+    "eligibility": "2026-27 graduates of eligible US, Puerto Rico or Department of Defense schools pursuing a degree in the US. Minimum B average. US citizens, nationals, permanent residents and specified humanitarian statuses qualify. Check school and family exclusions.",
+    "amount": "$20,000",
+    "maximum": 20000,
+    "deadline": "September 30, 2026, 5 pm ET",
+    "cutoff": "2026-09-30T17:00:00-04:00"
+  },
+  {
+    "label": "GE-Reagan Foundation Scholarship Program",
+    "source": "Ronald Reagan Presidential Foundation and Institute",
+    "url": "https://www.reaganfoundation.org/education/ge-reagan-foundation-scholarship",
+    "application": {
+      "label": "2027 application",
+      "url": "https://apply.mykaleidoscope.com/program/GEReagan2027Scholarship"
+    },
+    "reviewed": "December 25, 2026",
+    "tags": ["US citizens", "Leadership"],
+    "nationality": ["US citizen"],
+    "eligibility": "US citizens graduating from eligible high schools in winter 2026 or spring 2027 with a 3.0 GPA or equivalent. Requires leadership, integrity, drive and citizenship, with full-time enrollment at an accredited four-year US college in 2027-28.",
+    "amount": "Up to $40,000",
+    "maximum": 40000,
+    "deadline": "January 7, 2027, 3 pm ET",
+    "cutoff": "2027-01-07T15:00:00-05:00",
+    "confirmed_open": true
+  },
+  {
+    "label": "HSF Scholar Program",
+    "source": "Hispanic Scholarship Fund",
+    "url": "https://www.hsf.net/scholarship",
+    "reviewed": "December 25, 2026",
+    "tags": ["Hispanic heritage", "DACA eligible"],
+    "nationality": ["US citizen", "Non-US citizen"],
+    "eligibility": "2026 cycle. US citizens, permanent residents or DACA recipients of Hispanic heritage. Minimum GPA of 3.0 in high school or 2.5 in college. Full-time study at an accredited public or nonprofit four-year US university and a FAFSA required. Funding depends on availability and need.",
+    "amount": "$500 to $5,000 if funded",
+    "maximum": 5000,
+    "deadline": "February 15, 2026",
+    "cutoff": "2026-02-15"
+  }
+]
