@@ -53,19 +53,16 @@
         </div>
         {% endblock %}
         {% block content %}{% endblock %}
-        <footer class="site-footer">
-          <div>
-            <strong>Family Hub</strong>
-            <p class="caption footer-disclaimer">Independent prototype · Not an official Minerva admissions portal.</p>
-          </div>
-          <nav aria-label="Footer navigation">
-            <a href="{{ url_for('main.financial_aid') }}">Financial aid</a>
-            <a href="https://www.minerva.edu/parents-families/" target="_blank" rel="noopener noreferrer">Minerva's Parents &amp; Families resources</a>
-            <a href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener noreferrer">Official admissions</a>
-          </nav>
-          <p class="caption footer-note">Use Minerva's official services for applications and submissions.</p>
-        </footer>
       </div>
+      <footer class="site-footer">
+        <strong>Family Hub</strong>
+        <p>Independent prototype · Not an official Minerva admissions portal.</p>
+        <nav aria-label="Footer navigation">
+          <a href="https://www.minerva.edu/parents-families/" target="_blank" rel="noopener noreferrer">Minerva's Parents &amp; Families resources{{ icon('north-east') }}</a>
+          <a href="https://www.minerva.edu/undergraduate/admissions/" target="_blank" rel="noopener noreferrer">Official admissions{{ icon('north-east') }}</a>
+        </nav>
+        <p>Use Minerva's official services for applications and submissions.</p>
+      </footer>
     </main>
     {% if tour_available %}
     {% include 'context_help.html' %}
